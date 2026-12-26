@@ -10,6 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,16 +23,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -43,6 +60,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +104,18 @@ val Room.number: String
         Room.NOOK -> "05"
         Room.ARENA -> "06"
         Room.WORKSHOP -> "07"
+    }
+
+/** Human title used by the shared Jump Room switcher. */
+val Room.title: String
+    get() = when (this) {
+        Room.HALLWAY -> "Home"
+        Room.MONEY -> "Money"
+        Room.LIBRARY -> "Tasks"
+        Room.STUDIO -> "Fitness"
+        Room.NOOK -> "Read & Listen"
+        Room.ARENA -> "Arena"
+        Room.WORKSHOP -> "Settings"
     }
 
 data class RoomPalette(
@@ -216,22 +248,47 @@ fun RoomTopBarTitle(
     title: String,
     modifier: Modifier = Modifier,
     accent: Color = roomPalette(room).accent,
-    eyebrowSuffix: String? = null
+    eyebrowSuffix: String? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val eyebrow = buildString {
         append(room.eyebrow)
         if (!eyebrowSuffix.isNullOrBlank()) append(" · ").append(eyebrowSuffix)
     }.uppercase(Locale.getDefault())
-    Column(modifier) {
-        Text(
-            text = eyebrow,
-            style = MaterialTheme.typography.labelSmall,
-            color = accent,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.1.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+    val shape = RoundedCornerShape(13.dp)
+    val containerModifier = if (onClick != null) {
+        modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .border(1.dp, accent.copy(alpha = 0.28f), shape)
+            .clickable(role = Role.Button, onClickLabel = "Switch room", onClick = onClick)
+            .semantics { contentDescription = "Switch room. Currently $title" }
+            .padding(start = 10.dp, end = 7.dp, top = 5.dp, bottom = 5.dp)
+    } else {
+        modifier
+    }
+    Column(containerModifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = eyebrow,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.labelSmall,
+                color = accent,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.1.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (onClick != null) {
+                Spacer(Modifier.width(3.dp))
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -240,6 +297,247 @@ fun RoomTopBarTitle(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/** Compact trigger for headers that don't use [RoomTopBarTitle] (e.g. Home). */
+@Composable
+fun RoomSwitcherPill(
+    room: Room,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "Rooms"
+) {
+    val palette = roomPalette(room)
+    val shape = CircleShape
+    Row(
+        modifier = modifier
+            .heightIn(min = 36.dp)
+            .clip(shape)
+            .background(palette.accent.copy(alpha = 0.10f))
+            .border(1.dp, palette.accent.copy(alpha = 0.30f), shape)
+            .clickable(role = Role.Button, onClickLabel = "Switch room", onClick = onClick)
+            .semantics { contentDescription = "Switch room. Currently ${room.eyebrow}" }
+            .padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = palette.accent,
+            maxLines = 1
+        )
+        Spacer(Modifier.width(3.dp))
+        Icon(
+            imageVector = Icons.Default.ExpandMore,
+            contentDescription = null,
+            tint = palette.accent,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+private fun Room.switcherGlyph(): RoomGlyphSpec = when (this) {
+    Room.HALLWAY -> RoomGlyphs.home
+    Room.MONEY -> RoomGlyphs.note
+    Room.LIBRARY -> RoomGlyphs.task
+    Room.STUDIO -> RoomGlyphs.health
+    Room.NOOK -> RoomGlyphs.books
+    Room.ARENA -> RoomGlyphs.funIcon
+    Room.WORKSHOP -> RoomGlyphs.home
+}
+
+/**
+ * Shared "Jump Room" sheet: all seven spaces with their own paper-cut art or
+ * glyph badge, accent, and a clear active marker. Picking a room closes the
+ * sheet and hands the destination back to the navigation shell.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RoomSwitcherSheet(
+    currentRoom: Room,
+    onDismiss: () -> Unit,
+    onSelectRoom: (Room) -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentPalette = roomPalette(currentRoom)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                width = 36.dp,
+                height = 4.dp,
+                color = currentPalette.accent.copy(alpha = 0.35f)
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(bottom = 14.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "JUMP ROOM",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = currentPalette.accent,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        text = "Where to next?",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = "${Room.entries.size} rooms",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Room.entries.forEach { room ->
+                    RoomSwitcherRow(
+                        room = room,
+                        active = room == currentRoom,
+                        onClick = {
+                            onDismiss()
+                            onSelectRoom(room)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomSwitcherRow(
+    room: Room,
+    active: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = roomPalette(room)
+    val shape = RoundedCornerShape(16.dp)
+    val container = if (active) {
+        palette.accent.copy(alpha = if (palette.isDark) 0.18f else 0.10f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    }
+    val borderColor = if (active) {
+        palette.accent.copy(alpha = 0.70f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+    }
+    val hasArt = palette.miniRes != null || palette.miniNightRes != null
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(container)
+            .border(1.dp, borderColor, shape)
+            .selectable(selected = active, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(46.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (hasArt) {
+                RoomMiniArt(
+                    room = room,
+                    modifier = Modifier.fillMaxSize(),
+                    corner = 13.dp
+                )
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .border(1.dp, palette.accent.copy(alpha = 0.40f), RoundedCornerShape(13.dp))
+                )
+            } else {
+                RoomGlyphBadge(
+                    glyph = room.switcherGlyph(),
+                    size = 46.dp,
+                    tintOverride = palette.accent
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = room.eyebrow,
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.accent,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = room.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        if (active) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(palette.accent)
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = palette.onAccent,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(Modifier.width(3.dp))
+                Text(
+                    text = "HERE",
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = palette.onAccent,
+                    maxLines = 1
+                )
+            }
+        } else {
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

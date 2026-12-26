@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -67,6 +69,8 @@ import com.rakshith.mypersonalos.ui.tasks.TaskManagerScreen
 import com.rakshith.mypersonalos.ui.tasks.TaskSection
 import com.rakshith.mypersonalos.ui.tasks.TaskViewModel
 import com.rakshith.mypersonalos.ui.theme.GroveTheme
+import com.rakshith.mypersonalos.ui.theme.Room
+import com.rakshith.mypersonalos.ui.theme.RoomSwitcherSheet
 import com.rakshith.mypersonalos.widget.GroveWidgets
 import java.time.LocalDate
 
@@ -78,6 +82,16 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     data object Fitness : Screen("fitness", "Fitness", Icons.Default.FitnessCenter)
     data object Arena : Screen("arena", "Arena", Icons.Default.EmojiEvents)
     data object Settings : Screen("settings", "Settings", Icons.Default.Settings)
+}
+
+private fun Room.toScreen(): Screen = when (this) {
+    Room.HALLWAY -> Screen.Home
+    Room.MONEY -> Screen.Money
+    Room.LIBRARY -> Screen.Tasks
+    Room.STUDIO -> Screen.Fitness
+    Room.NOOK -> Screen.ReadListen
+    Room.ARENA -> Screen.Arena
+    Room.WORKSHOP -> Screen.Settings
 }
 
 class MainActivity : ComponentActivity() {
@@ -96,6 +110,7 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(preferences.themeMode) }
             var displayName by remember { mutableStateOf(preferences.displayName) }
             var balanceHidden by remember { mutableStateOf(preferences.balanceHidden) }
+            var showRoomSwitcher by rememberSaveable { mutableStateOf(false) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -108,6 +123,16 @@ class MainActivity : ComponentActivity() {
             val onArena = backStackEntry?.destination?.route == Screen.Arena.route
             val darkChrome = onFitness || onArena
             val lightSystemBars = !darkTheme && !darkChrome
+            val currentRoom = when (backStackEntry?.destination?.route) {
+                Screen.Home.route -> Room.HALLWAY
+                Screen.Money.route -> Room.MONEY
+                Screen.Tasks.route -> Room.LIBRARY
+                Screen.ReadListen.route -> Room.NOOK
+                Screen.Fitness.route -> Room.STUDIO
+                Screen.Arena.route -> Room.ARENA
+                Screen.Settings.route -> Room.WORKSHOP
+                else -> Room.HALLWAY
+            }
 
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -137,6 +162,7 @@ class MainActivity : ComponentActivity() {
                     navController.navigateTopLevel(screen.route)
                 }
                 val goHome: () -> Unit = { openTopLevel(Screen.Home) }
+                val openRoomSwitcher: () -> Unit = { showRoomSwitcher = true }
 
                 val openTasksSection: (TaskSection) -> Unit = { section ->
                     requestedTaskSection = section
@@ -197,20 +223,27 @@ class MainActivity : ComponentActivity() {
                     readingRepository.ensureSeeded()
                 }
 
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = when {
+                val shellContainerColor by animateColorAsState(
+                    targetValue = when {
                         onFitness -> Forge.Obsidian
                         onArena -> ArenaPalette.Bg
                         else -> MaterialTheme.colorScheme.background
                     },
+                    animationSpec = tween(durationMillis = 260),
+                    label = "shell-container-color"
+                )
+
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = shellContainerColor,
                     bottomBar = {
                         if (playback.mediaId != null) {
                             MiniPlayerBar(
                                 state = playback,
                                 onTogglePlay = { PlaybackManager.togglePlayPause() },
                                 onClose = { PlaybackManager.stop() },
-                                onOpen = { openTopLevel(Screen.ReadListen) }
+                                onOpen = { openTopLevel(Screen.ReadListen) },
+                                darkChrome = darkChrome
                             )
                         }
                     }
@@ -266,6 +299,7 @@ class MainActivity : ComponentActivity() {
                                         preferences.balanceHidden = balanceHidden
                                     },
                                     onToggleTask = { taskViewModel.toggleTaskCompletion(it) },
+                                    onOpenRoomSwitcher = openRoomSwitcher,
                                     onNavigateToMoney = { openTopLevel(Screen.Money) },
                                     onNavigateToTasks = { openTasksSection(TaskSection.TODAY) },
                                     onNavigateToHabits = { openTasksSection(TaskSection.HABITS) },
@@ -293,7 +327,10 @@ class MainActivity : ComponentActivity() {
                             }
 
                             composable(Screen.ReadListen.route) {
-                                ReadListenScreen(onOpenMenu = goHome)
+                                ReadListenScreen(
+                                    onOpenMenu = goHome,
+                                    onOpenRoomSwitcher = openRoomSwitcher
+                                )
                             }
 
                             composable(Screen.Money.route) {
@@ -301,7 +338,8 @@ class MainActivity : ComponentActivity() {
                                     viewModel = moneyViewModel,
                                     quickAdd = moneyQuickAdd,
                                     onQuickAddConsumed = { moneyQuickAdd = null },
-                                    onOpenMenu = goHome
+                                    onOpenMenu = goHome,
+                                    onOpenRoomSwitcher = openRoomSwitcher
                                 )
                             }
 
@@ -312,21 +350,24 @@ class MainActivity : ComponentActivity() {
                                     sectionRequestId = taskSectionRequestId,
                                     openAddRequest = taskQuickAdd,
                                     onOpenAddConsumed = { taskQuickAdd = false },
-                                    onOpenMenu = goHome
+                                    onOpenMenu = goHome,
+                                    onOpenRoomSwitcher = openRoomSwitcher
                                 )
                             }
 
                             composable(Screen.Fitness.route) {
                                 HealthScreen(
                                     viewModel = healthViewModel,
-                                    onOpenMenu = goHome
+                                    onOpenMenu = goHome,
+                                    onOpenRoomSwitcher = openRoomSwitcher
                                 )
                             }
 
                             composable(Screen.Arena.route) {
                                 ArenaScreen(
                                     viewModel = arenaViewModel,
-                                    onOpenMenu = goHome
+                                    onOpenMenu = goHome,
+                                    onOpenRoomSwitcher = openRoomSwitcher
                                 )
                             }
 
@@ -370,11 +411,19 @@ class MainActivity : ComponentActivity() {
                                         balanceHidden = preferences.balanceHidden
                                         healthViewModel.reloadTargets()
                                         GroveWidgets.refreshAll(this@MainActivity)
-                                    }
+                                    },
+                                    onOpenRoomSwitcher = openRoomSwitcher
                                 )
                             }
                         }
                     }
+                if (showRoomSwitcher) {
+                    RoomSwitcherSheet(
+                        currentRoom = currentRoom,
+                        onDismiss = { showRoomSwitcher = false },
+                        onSelectRoom = { room -> openTopLevel(room.toScreen()) }
+                    )
+                }
             }
         }
     }

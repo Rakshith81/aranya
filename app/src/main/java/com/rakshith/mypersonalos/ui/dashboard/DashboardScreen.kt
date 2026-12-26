@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rakshith.mypersonalos.R
 import com.rakshith.mypersonalos.ui.common.MiniBarChart
 import com.rakshith.mypersonalos.ui.common.ProgressRing
@@ -79,6 +80,7 @@ import com.rakshith.mypersonalos.ui.theme.RoomGlyphBadge
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphs
 import com.rakshith.mypersonalos.ui.theme.RoomMiniArt
 import com.rakshith.mypersonalos.ui.theme.RoomSectionHeader
+import com.rakshith.mypersonalos.ui.theme.RoomSwitcherPill
 import com.rakshith.mypersonalos.ui.theme.categoryGlyph
 import com.rakshith.mypersonalos.ui.theme.eyebrow
 import com.rakshith.mypersonalos.ui.theme.expenseColor
@@ -123,7 +125,8 @@ fun DashboardScreen(
     onAddTask: () -> Unit,
     briefStoryTitle: String? = null,
     briefPodcastTitle: String? = null,
-    onNavigateToHabits: () -> Unit = onNavigateToTasks
+    onNavigateToHabits: () -> Unit = onNavigateToTasks,
+    onOpenRoomSwitcher: (() -> Unit)? = null
 ) {
     val done = todayTasks.count { it.isCompleted }
     val total = todayTasks.size
@@ -138,7 +141,8 @@ fun DashboardScreen(
         item {
             DashboardHeader(
                 displayName = displayName,
-                onOpenSettings = onNavigateToSettings
+                onOpenSettings = onNavigateToSettings,
+                onOpenRoomSwitcher = onOpenRoomSwitcher
             )
         }
 
@@ -430,7 +434,8 @@ fun DashboardScreen(
 @Composable
 private fun DashboardHeader(
     displayName: String,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenRoomSwitcher: (() -> Unit)? = null
 ) {
     val hour = LocalTime.now().hour
     val hallway = roomPalette(Room.HALLWAY)
@@ -448,6 +453,13 @@ private fun DashboardHeader(
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )
+            if (onOpenRoomSwitcher != null) {
+                RoomSwitcherPill(
+                    room = Room.HALLWAY,
+                    onClick = onOpenRoomSwitcher,
+                    modifier = Modifier.padding(end = 2.dp)
+                )
+            }
             IconButton(onClick = onOpenSettings) {
                 Surface(shape = CircleShape, color = hallway.soft) {
                     Text(

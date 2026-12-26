@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,7 +56,8 @@ fun MiniPlayerBar(
     onTogglePlay: () -> Unit,
     onClose: () -> Unit,
     onOpen: () -> Unit,
-    respectNavigationInset: Boolean = true
+    respectNavigationInset: Boolean = true,
+    darkChrome: Boolean = false
 ) {
     var positionMillis by remember { mutableLongStateOf(state.positionMillis) }
     var durationMillis by remember { mutableLongStateOf(state.durationMillis) }
@@ -71,14 +74,28 @@ fun MiniPlayerBar(
         (positionMillis.toFloat() / durationMillis.toFloat()).coerceIn(0f, 1f)
     } else 0f
 
+    val containerColor = if (darkChrome) Color(0xFF10141A) else MaterialTheme.colorScheme.surfaceContainerHigh
+    val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
+    val contentColor = if (darkChrome) Color(0xFFF4F6F9) else MaterialTheme.colorScheme.onSurface
+    val mutedColor = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
+    val accentColor = if (darkChrome) Color(0xFFFFC15A) else MaterialTheme.colorScheme.primary
+    val trackColor = if (darkChrome) Color(0x24FFFFFF) else MaterialTheme.colorScheme.surfaceVariant
+    val artBrush = if (darkChrome) {
+        Brush.linearGradient(listOf(Color(0xFF2B2118), Color(0xFF1A1410)))
+    } else {
+        heroBrush()
+    }
+    val artTint = if (darkChrome) Color(0xFFFFC15A) else heroTextColor()
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (respectNavigationInset) Modifier.navigationBarsPadding() else Modifier)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, borderColor),
         shadowElevation = 8.dp
     ) {
         Column {
@@ -94,13 +111,13 @@ fun MiniPlayerBar(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(heroBrush()),
+                        .background(artBrush),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.GraphicEq,
                         contentDescription = null,
-                        tint = heroTextColor(),
+                        tint = artTint,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -109,13 +126,14 @@ fun MiniPlayerBar(
                         state.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
+                        color = contentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         state.source.ifBlank { "Podcast" },
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = mutedColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -125,13 +143,13 @@ fun MiniPlayerBar(
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
                             strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
+                            color = accentColor
                         )
                     } else {
                         Icon(
                             if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = if (state.isPlaying) "Pause" else "Play",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = accentColor
                         )
                     }
                 }
@@ -139,7 +157,7 @@ fun MiniPlayerBar(
                     Icon(
                         Icons.Default.Close,
                         contentDescription = "Close player",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = mutedColor,
                         modifier = Modifier.size(19.dp)
                     )
                 }
@@ -150,14 +168,14 @@ fun MiniPlayerBar(
                     .padding(horizontal = 12.dp)
                     .height(3.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(trackColor)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(progress)
                         .height(3.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(accentColor)
                 )
             }
             Box(Modifier.height(9.dp))

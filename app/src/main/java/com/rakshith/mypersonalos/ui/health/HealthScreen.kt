@@ -37,6 +37,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,7 +107,8 @@ enum class HealthSection { WORKOUT, GYM, DIET }
 @Composable
 fun HealthScreen(
     viewModel: HealthViewModel,
-    onOpenMenu: (() -> Unit)? = null
+    onOpenMenu: (() -> Unit)? = null,
+    onOpenRoomSwitcher: (() -> Unit)? = null
 ) {
     var sectionName by rememberSaveable { mutableStateOf(HealthSection.WORKOUT.name) }
     val section = runCatching { HealthSection.valueOf(sectionName) }
@@ -148,7 +151,8 @@ fun HealthScreen(
                         onBack = onOpenMenu,
                         actionLabel = "Diet plan",
                         actionIcon = ForgeIcons.Fork,
-                        onAction = { sectionName = HealthSection.DIET.name }
+                        onAction = { sectionName = HealthSection.DIET.name },
+                        onOpenRoomSwitcher = onOpenRoomSwitcher
                     )
                     WorkoutTab(
                         viewModel = viewModel,
@@ -162,7 +166,8 @@ fun HealthScreen(
                         eyebrow = "The Studio · Streak",
                         title = "Gym tracker",
                         backLabel = "Back to Forge",
-                        onBack = { sectionName = HealthSection.WORKOUT.name }
+                        onBack = { sectionName = HealthSection.WORKOUT.name },
+                        onOpenRoomSwitcher = onOpenRoomSwitcher
                     )
                     GymTrackerTab(
                         viewModel = viewModel,
@@ -180,7 +185,8 @@ fun HealthScreen(
                         onBack = { sectionName = HealthSection.WORKOUT.name },
                         actionLabel = "Targets",
                         actionIcon = ForgeIcons.Target,
-                        onAction = { showTargets = true }
+                        onAction = { showTargets = true },
+                        onOpenRoomSwitcher = onOpenRoomSwitcher
                     )
                     DietTab(viewModel)
                 }
@@ -209,7 +215,8 @@ private fun ForgeTopBar(
     onBack: (() -> Unit)?,
     actionLabel: String? = null,
     actionIcon: ImageVector? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    onOpenRoomSwitcher: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -236,15 +243,45 @@ private fun ForgeTopBar(
             )
         }
         Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = eyebrow.uppercase(),
-                fontSize = 8.5.sp,
-                letterSpacing = 1.6.sp,
-                fontWeight = FontWeight.Bold,
-                color = Forge.Amber,
-                maxLines = 1
-            )
+        val switchShape = RoundedCornerShape(13.dp)
+        val titleModifier = if (onOpenRoomSwitcher != null) {
+            Modifier
+                .weight(1f)
+                .clip(switchShape)
+                .background(Color(0x0FFFFFFF))
+                .border(1.dp, Color(0x24FFFFFF), switchShape)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = "Switch room",
+                    onClick = onOpenRoomSwitcher
+                )
+                .semantics { contentDescription = "Switch room. Currently $title" }
+                .padding(start = 9.dp, end = 7.dp, top = 4.dp, bottom = 4.dp)
+        } else {
+            Modifier.weight(1f)
+        }
+        Column(titleModifier) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = eyebrow.uppercase(),
+                    modifier = Modifier.weight(1f, fill = false),
+                    fontSize = 8.5.sp,
+                    letterSpacing = 1.6.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Forge.Amber,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (onOpenRoomSwitcher != null) {
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = Forge.Amber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
             Text(
                 text = title.uppercase(),
                 fontFamily = ForgeDisplay,

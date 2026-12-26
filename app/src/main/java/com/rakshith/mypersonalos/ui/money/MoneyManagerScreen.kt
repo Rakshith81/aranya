@@ -131,7 +131,8 @@ fun MoneyManagerScreen(
     quickAdd: MoneyQuickAdd? = null,
     onQuickAddConsumed: () -> Unit = {},
     onOpenMenu: (() -> Unit)? = null,
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    onOpenRoomSwitcher: (() -> Unit)? = null
 ) {
     var sectionName by rememberSaveable { mutableStateOf(MoneySection.OVERVIEW.name) }
     val section = runCatching { MoneySection.valueOf(sectionName) }.getOrDefault(MoneySection.OVERVIEW)
@@ -177,7 +178,8 @@ fun MoneyManagerScreen(
                     RoomTopBarTitle(
                         room = Room.MONEY,
                         title = "Money",
-                        eyebrowSuffix = section.label
+                        eyebrowSuffix = section.label,
+                        onClick = onOpenRoomSwitcher
                     )
                 },
                 navigationIcon = {
