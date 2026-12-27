@@ -224,9 +224,9 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     )
                     SpaceTile(
-                        room = Room.WORKSHOP,
-                        label = "Settings",
-                        onClick = onNavigateToSettings,
+                        room = Room.MONEY,
+                        label = "Money",
+                        onClick = onNavigateToMoney,
                         modifier = Modifier.weight(1f)
                     )
                 }

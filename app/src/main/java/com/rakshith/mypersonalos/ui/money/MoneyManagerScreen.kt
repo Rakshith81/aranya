@@ -1,5 +1,7 @@
 package com.rakshith.mypersonalos.ui.money
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -132,7 +134,8 @@ fun MoneyManagerScreen(
     onQuickAddConsumed: () -> Unit = {},
     onOpenMenu: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenRoomSwitcher: (() -> Unit)? = null,
+    homeOrbExpanded: Boolean = false
 ) {
     var sectionName by rememberSaveable { mutableStateOf(MoneySection.OVERVIEW.name) }
     val section = runCatching { MoneySection.valueOf(sectionName) }.getOrDefault(MoneySection.OVERVIEW)
@@ -171,6 +174,11 @@ fun MoneyManagerScreen(
     }
 
     val money = roomPalette(Room.MONEY)
+    val fabLift by animateDpAsState(
+        targetValue = if (homeOrbExpanded) 60.dp else 0.dp,
+        animationSpec = tween(durationMillis = 280),
+        label = "money-fab-lift"
+    )
     Scaffold(
         topBar = {
             TopAppBar(
@@ -204,6 +212,7 @@ fun MoneyManagerScreen(
             when (section) {
                 MoneySection.OVERVIEW, MoneySection.ACTIVITY -> ExtendedFloatingActionButton(
                     onClick = { openNewEntry(false) },
+                    modifier = Modifier.padding(bottom = fabLift),
                     icon = { Icon(Icons.Default.Add, null) },
                     text = { Text("Add expense") },
                     containerColor = money.accent,
@@ -211,6 +220,7 @@ fun MoneyManagerScreen(
                 )
                 MoneySection.BUDGET -> ExtendedFloatingActionButton(
                     onClick = { budgetCategory = null; showBudgetDialog = true },
+                    modifier = Modifier.padding(bottom = fabLift),
                     icon = { Icon(Icons.Default.Add, null) },
                     text = { Text("Set budget") },
                     containerColor = money.accent,
@@ -218,6 +228,7 @@ fun MoneyManagerScreen(
                 )
                 MoneySection.INVEST -> ExtendedFloatingActionButton(
                     onClick = { showInvestmentDialog = true },
+                    modifier = Modifier.padding(bottom = fabLift),
                     icon = { Icon(Icons.Default.Add, null) },
                     text = { Text("Log investment") },
                     containerColor = money.accent,

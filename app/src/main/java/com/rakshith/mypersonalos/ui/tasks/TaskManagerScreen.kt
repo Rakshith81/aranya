@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -163,7 +165,8 @@ fun TaskManagerScreen(
     onOpenAddConsumed: () -> Unit = {},
     onOpenMenu: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenRoomSwitcher: (() -> Unit)? = null,
+    homeOrbExpanded: Boolean = false
 ) {
     var sectionName by rememberSaveable(initialSection, sectionRequestId) {
         mutableStateOf(initialSection.name)
@@ -251,6 +254,11 @@ fun TaskManagerScreen(
     LaunchedEffect(viewModel.tasks.size) { viewModel.scheduleAllReminders() }
 
     val library = roomPalette(Room.LIBRARY)
+    val fabLift by animateDpAsState(
+        targetValue = if (homeOrbExpanded) 60.dp else 0.dp,
+        animationSpec = tween(durationMillis = 280),
+        label = "tasks-fab-lift"
+    )
     Scaffold(
         topBar = {
             TopAppBar(
@@ -289,6 +297,7 @@ fun TaskManagerScreen(
                         else -> openTaskEditor(null)
                     }
                 },
+                modifier = Modifier.padding(bottom = fabLift),
                 containerColor = library.accent,
                 contentColor = library.onAccent,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },

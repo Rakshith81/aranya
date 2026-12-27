@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,20 +14,38 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -36,8 +55,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -71,6 +98,7 @@ import com.rakshith.mypersonalos.ui.tasks.TaskViewModel
 import com.rakshith.mypersonalos.ui.theme.GroveTheme
 import com.rakshith.mypersonalos.ui.theme.Room
 import com.rakshith.mypersonalos.ui.theme.RoomSwitcherSheet
+import com.rakshith.mypersonalos.ui.theme.roomPalette
 import com.rakshith.mypersonalos.widget.GroveWidgets
 import java.time.LocalDate
 
@@ -111,6 +139,7 @@ class MainActivity : ComponentActivity() {
             var displayName by remember { mutableStateOf(preferences.displayName) }
             var balanceHidden by remember { mutableStateOf(preferences.balanceHidden) }
             var showRoomSwitcher by rememberSaveable { mutableStateOf(false) }
+            var homeOrbExpanded by rememberSaveable { mutableStateOf(false) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -132,6 +161,10 @@ class MainActivity : ComponentActivity() {
                 Screen.Arena.route -> Room.ARENA
                 Screen.Settings.route -> Room.WORKSHOP
                 else -> Room.HALLWAY
+            }
+
+            LaunchedEffect(backStackEntry?.destination?.route) {
+                homeOrbExpanded = false
             }
 
             SideEffect {
@@ -233,6 +266,7 @@ class MainActivity : ComponentActivity() {
                     label = "shell-container-color"
                 )
 
+                Box(modifier = Modifier.fillMaxSize()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = shellContainerColor,
@@ -339,7 +373,8 @@ class MainActivity : ComponentActivity() {
                                     quickAdd = moneyQuickAdd,
                                     onQuickAddConsumed = { moneyQuickAdd = null },
                                     onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    onOpenRoomSwitcher = openRoomSwitcher,
+                                    homeOrbExpanded = homeOrbExpanded
                                 )
                             }
 
@@ -351,7 +386,8 @@ class MainActivity : ComponentActivity() {
                                     openAddRequest = taskQuickAdd,
                                     onOpenAddConsumed = { taskQuickAdd = false },
                                     onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    onOpenRoomSwitcher = openRoomSwitcher,
+                                    homeOrbExpanded = homeOrbExpanded
                                 )
                             }
 
@@ -417,6 +453,21 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                HomeOrb(
+                    expanded = homeOrbExpanded,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onExpandedChange = { homeOrbExpanded = it },
+                    onSelectRoom = { room ->
+                        homeOrbExpanded = false
+                        openTopLevel(room.toScreen())
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = if (playback.mediaId != null) 100.dp else 12.dp)
+                )
+                }
                 if (showRoomSwitcher) {
                     RoomSwitcherSheet(
                         currentRoom = currentRoom,
@@ -457,3 +508,267 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_NAVIGATION_ROUTE = "navigation_route"
     }
 }
+
+/**
+ * Center-anchored Home Orb. Collapsed it is a 52dp circular Home button; a tap
+ * expands it sideways from the center into a capsule that keeps the Home icon
+ * anchored in the middle: Money / Tasks / Read & Listen on the left, Fitness /
+ * Arena / Close on the right. Long-pressing the collapsed orb jumps straight
+ * to Home. Picking a room collapses the orb and routes through the shell's
+ * top-level navigation so back behavior and saved state stay intact.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HomeOrb(
+    expanded: Boolean,
+    currentRoom: Room,
+    darkChrome: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSelectRoom: (Room) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (darkChrome) Color(0xFF10141A) else MaterialTheme.colorScheme.surface
+    val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
+    val contentColor = if (darkChrome) Color(0xFFF4F6F9) else MaterialTheme.colorScheme.onSurface
+    val homeAccent = orbRoomAccent(Room.HALLWAY, darkChrome)
+    val collapsedInteraction = if (expanded) {
+        Modifier
+    } else {
+        Modifier.combinedClickable(
+            onClickLabel = "Expand home menu",
+            onLongClickLabel = "Go home",
+            role = Role.Button,
+            onLongClick = { onSelectRoom(Room.HALLWAY) },
+            onClick = { onExpandedChange(true) }
+        )
+    }
+    val orbModifier = modifier
+        .animateContentSize(
+            alignment = Alignment.Center,
+            animationSpec = tween(durationMillis = 280)
+        )
+        .then(if (expanded) Modifier else Modifier.size(52.dp))
+        .then(collapsedInteraction)
+        .then(
+            if (expanded) {
+                Modifier
+            } else {
+                Modifier.semantics {
+                    contentDescription = "Home menu. Tap to expand, long press to go home"
+                }
+            }
+        )
+
+    Surface(
+        modifier = orbModifier,
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, borderColor),
+        shadowElevation = 12.dp,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .height(52.dp)
+                .then(if (expanded) Modifier.padding(horizontal = 4.dp) else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (expanded) {
+                OrbRoomCell(
+                    room = Room.MONEY,
+                    icon = Screen.Money.icon,
+                    label = Screen.Money.title,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onClick = { onSelectRoom(Room.MONEY) }
+                )
+                OrbRoomCell(
+                    room = Room.LIBRARY,
+                    icon = Screen.Tasks.icon,
+                    label = Screen.Tasks.title,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onClick = { onSelectRoom(Room.LIBRARY) }
+                )
+                OrbRoomCell(
+                    room = Room.NOOK,
+                    icon = Screen.ReadListen.icon,
+                    label = Screen.ReadListen.title,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onClick = { onSelectRoom(Room.NOOK) }
+                )
+            }
+
+            val homeActive = currentRoom == Room.HALLWAY
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (expanded) {
+                            Modifier
+                                .combinedClickable(
+                                    onClickLabel = "Go home",
+                                    role = Role.Button,
+                                    onClick = { onSelectRoom(Room.HALLWAY) }
+                                )
+                                .semantics {
+                                    contentDescription = if (homeActive) {
+                                        "Home, current room"
+                                    } else {
+                                        "Home"
+                                    }
+                                }
+                        } else {
+                            Modifier
+                        }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (homeActive) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (expanded) 36.dp else 40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                homeAccent.copy(
+                                    alpha = if (darkChrome) 0.22f else 0.14f
+                                )
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = homeAccent.copy(alpha = 0.38f),
+                                shape = CircleShape
+                            )
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = null,
+                    tint = homeAccent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            if (expanded) {
+                OrbRoomCell(
+                    room = Room.STUDIO,
+                    icon = Screen.Fitness.icon,
+                    label = Screen.Fitness.title,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onClick = { onSelectRoom(Room.STUDIO) }
+                )
+                OrbRoomCell(
+                    room = Room.ARENA,
+                    icon = Screen.Arena.icon,
+                    label = Screen.Arena.title,
+                    currentRoom = currentRoom,
+                    darkChrome = darkChrome,
+                    onClick = { onSelectRoom(Room.ARENA) }
+                )
+                OrbCloseCell(
+                    darkChrome = darkChrome,
+                    onClick = { onExpandedChange(false) }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OrbRoomCell(
+    room: Room,
+    icon: ImageVector,
+    label: String,
+    currentRoom: Room,
+    darkChrome: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    width: Dp = 42.dp
+) {
+    val active = room == currentRoom
+    val accent = orbRoomAccent(room, darkChrome)
+    val inactiveTint = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = modifier
+            .width(width)
+            .fillMaxHeight()
+            .clip(CircleShape)
+            .combinedClickable(
+                onClickLabel = "Go to $label",
+                role = Role.Button,
+                onClick = onClick
+            )
+            .semantics {
+                contentDescription = if (active) "$label, current room" else label
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        if (active) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = if (darkChrome) 0.22f else 0.14f))
+                    .border(1.dp, accent.copy(alpha = 0.38f), CircleShape)
+            )
+        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (active) accent else inactiveTint,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OrbCloseCell(
+    darkChrome: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val inactiveTint = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = modifier
+            .width(42.dp)
+            .fillMaxHeight()
+            .clip(CircleShape)
+            .combinedClickable(
+                onClickLabel = "Collapse home menu",
+                role = Role.Button,
+                onClick = onClick
+            )
+            .semantics { contentDescription = "Close home menu" },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = null,
+            tint = inactiveTint,
+            modifier = Modifier.size(19.dp)
+        )
+    }
+}
+
+@Composable
+private fun orbRoomAccent(room: Room, darkChrome: Boolean): Color =
+    if (darkChrome) {
+        when (room) {
+            Room.HALLWAY -> Color(0xFFFFD27A)
+            Room.MONEY -> Color(0xFFF0A68F)
+            Room.LIBRARY -> Color(0xFFE3A199)
+            Room.NOOK -> Color(0xFFD0A3B8)
+            Room.STUDIO -> Color(0xFFA9BCCB)
+            Room.ARENA -> Color(0xFFA9C4E4)
+            Room.WORKSHOP -> Color(0xFFE0B48C)
+        }
+    } else {
+        roomPalette(room).accent
+    }
