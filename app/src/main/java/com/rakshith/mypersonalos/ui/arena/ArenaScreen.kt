@@ -132,8 +132,7 @@ private fun ArenaTab.crestRes(): Int = when (this) {
 @Composable
 fun ArenaScreen(
     viewModel: ArenaViewModel,
-    onOpenMenu: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenMenu: (() -> Unit)? = null
 ) {
     var tabName by rememberSaveable { mutableStateOf(ArenaTab.CRICKET.name) }
     val tab = runCatching { ArenaTab.valueOf(tabName) }.getOrDefault(ArenaTab.CRICKET)
@@ -198,8 +197,7 @@ fun ArenaScreen(
                 onBack = onOpenMenu,
                 onRefresh = { viewModel.refresh() },
                 artRes = tab.crestRes(),
-                accent = tab.accent,
-                onOpenRoomSwitcher = onOpenRoomSwitcher
+                accent = tab.accent
             )
             ArenaTabSwitcher(
                 selected = tab,
@@ -290,8 +288,7 @@ private fun ArenaTopBar(
     onBack: (() -> Unit)?,
     onRefresh: () -> Unit,
     artRes: Int,
-    accent: Color,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    accent: Color
 ) {
     Row(
         modifier = Modifier
@@ -325,24 +322,7 @@ private fun ArenaTopBar(
             corner = 12.dp
         )
         Spacer(Modifier.width(10.dp))
-        val switchShape = RoundedCornerShape(13.dp)
-        val titleModifier = if (onOpenRoomSwitcher != null) {
-            Modifier
-                .weight(1f)
-                .clip(switchShape)
-                .background(Color(0x0FFFFFFF))
-                .border(1.dp, Color(0x26FFFFFF), switchShape)
-                .clickable(
-                    role = Role.Button,
-                    onClickLabel = "Switch room",
-                    onClick = onOpenRoomSwitcher
-                )
-                .semantics { contentDescription = "Switch room. Currently Arena" }
-                .padding(start = 9.dp, end = 7.dp, top = 4.dp, bottom = 4.dp)
-        } else {
-            Modifier.weight(1f)
-        }
-        Column(titleModifier) {
+        Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "THE ARENA · FLOODLIT",
@@ -354,15 +334,6 @@ private fun ArenaTopBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (onOpenRoomSwitcher != null) {
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = ArenaPalette.Flood,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
             }
             Text(
                 text = "ARENA",

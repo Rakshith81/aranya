@@ -107,8 +107,7 @@ enum class HealthSection { WORKOUT, GYM, DIET }
 @Composable
 fun HealthScreen(
     viewModel: HealthViewModel,
-    onOpenMenu: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenMenu: (() -> Unit)? = null
 ) {
     var sectionName by rememberSaveable { mutableStateOf(HealthSection.WORKOUT.name) }
     val section = runCatching { HealthSection.valueOf(sectionName) }
@@ -151,8 +150,7 @@ fun HealthScreen(
                         onBack = onOpenMenu,
                         actionLabel = "Diet plan",
                         actionIcon = ForgeIcons.Fork,
-                        onAction = { sectionName = HealthSection.DIET.name },
-                        onOpenRoomSwitcher = onOpenRoomSwitcher
+                        onAction = { sectionName = HealthSection.DIET.name }
                     )
                     WorkoutTab(
                         viewModel = viewModel,
@@ -166,8 +164,7 @@ fun HealthScreen(
                         eyebrow = "The Studio · Streak",
                         title = "Gym tracker",
                         backLabel = "Back to Forge",
-                        onBack = { sectionName = HealthSection.WORKOUT.name },
-                        onOpenRoomSwitcher = onOpenRoomSwitcher
+                        onBack = { sectionName = HealthSection.WORKOUT.name }
                     )
                     GymTrackerTab(
                         viewModel = viewModel,
@@ -185,8 +182,7 @@ fun HealthScreen(
                         onBack = { sectionName = HealthSection.WORKOUT.name },
                         actionLabel = "Targets",
                         actionIcon = ForgeIcons.Target,
-                        onAction = { showTargets = true },
-                        onOpenRoomSwitcher = onOpenRoomSwitcher
+                        onAction = { showTargets = true }
                     )
                     DietTab(viewModel)
                 }
@@ -215,8 +211,7 @@ private fun ForgeTopBar(
     onBack: (() -> Unit)?,
     actionLabel: String? = null,
     actionIcon: ImageVector? = null,
-    onAction: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -243,24 +238,7 @@ private fun ForgeTopBar(
             )
         }
         Spacer(Modifier.width(11.dp))
-        val switchShape = RoundedCornerShape(13.dp)
-        val titleModifier = if (onOpenRoomSwitcher != null) {
-            Modifier
-                .weight(1f)
-                .clip(switchShape)
-                .background(Color(0x0FFFFFFF))
-                .border(1.dp, Color(0x24FFFFFF), switchShape)
-                .clickable(
-                    role = Role.Button,
-                    onClickLabel = "Switch room",
-                    onClick = onOpenRoomSwitcher
-                )
-                .semantics { contentDescription = "Switch room. Currently $title" }
-                .padding(start = 9.dp, end = 7.dp, top = 4.dp, bottom = 4.dp)
-        } else {
-            Modifier.weight(1f)
-        }
-        Column(titleModifier) {
+        Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = eyebrow.uppercase(),
@@ -272,15 +250,6 @@ private fun ForgeTopBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (onOpenRoomSwitcher != null) {
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = Forge.Amber,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
             }
             Text(
                 text = title.uppercase(),

@@ -134,7 +134,6 @@ fun MoneyManagerScreen(
     onQuickAddConsumed: () -> Unit = {},
     onOpenMenu: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null,
     homeOrbExpanded: Boolean = false
 ) {
     var sectionName by rememberSaveable { mutableStateOf(MoneySection.OVERVIEW.name) }
@@ -186,8 +185,7 @@ fun MoneyManagerScreen(
                     RoomTopBarTitle(
                         room = Room.MONEY,
                         title = "Money",
-                        eyebrowSuffix = section.label,
-                        onClick = onOpenRoomSwitcher
+                        eyebrowSuffix = section.label
                     )
                 },
                 navigationIcon = {

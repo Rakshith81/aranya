@@ -123,8 +123,7 @@ private const val STALE_AFTER_MILLIS = 30 * 60 * 1000L
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadListenScreen(
-    onOpenMenu: () -> Unit,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenMenu: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -239,8 +238,7 @@ fun ReadListenScreen(
                     RoomTopBarTitle(
                         room = Room.NOOK,
                         title = "Read & Listen",
-                        eyebrowSuffix = "fetched directly",
-                        onClick = onOpenRoomSwitcher
+                        eyebrowSuffix = "fetched directly"
                     )
                 },
                 navigationIcon = {

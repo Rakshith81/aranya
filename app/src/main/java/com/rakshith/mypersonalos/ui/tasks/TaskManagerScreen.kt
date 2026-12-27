@@ -162,7 +162,6 @@ fun TaskManagerScreen(
     onOpenAddConsumed: () -> Unit = {},
     onOpenMenu: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
-    onOpenRoomSwitcher: (() -> Unit)? = null,
     homeOrbExpanded: Boolean = false
 ) {
     var sectionName by rememberSaveable(initialSection, sectionRequestId) {
@@ -263,8 +262,7 @@ fun TaskManagerScreen(
                     RoomTopBarTitle(
                         room = Room.LIBRARY,
                         title = "Tasks",
-                        eyebrowSuffix = section.label,
-                        onClick = onOpenRoomSwitcher
+                        eyebrowSuffix = section.label
                     )
                 },
                 navigationIcon = {

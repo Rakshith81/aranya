@@ -97,7 +97,6 @@ import com.rakshith.mypersonalos.ui.tasks.TaskSection
 import com.rakshith.mypersonalos.ui.tasks.TaskViewModel
 import com.rakshith.mypersonalos.ui.theme.GroveTheme
 import com.rakshith.mypersonalos.ui.theme.Room
-import com.rakshith.mypersonalos.ui.theme.RoomSwitcherSheet
 import com.rakshith.mypersonalos.ui.theme.roomPalette
 import com.rakshith.mypersonalos.widget.GroveWidgets
 import java.time.LocalDate
@@ -138,7 +137,6 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(preferences.themeMode) }
             var displayName by remember { mutableStateOf(preferences.displayName) }
             var balanceHidden by remember { mutableStateOf(preferences.balanceHidden) }
-            var showRoomSwitcher by rememberSaveable { mutableStateOf(false) }
             var homeOrbExpanded by rememberSaveable { mutableStateOf(false) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -195,7 +193,6 @@ class MainActivity : ComponentActivity() {
                     navController.navigateTopLevel(screen.route)
                 }
                 val goHome: () -> Unit = { openTopLevel(Screen.Home) }
-                val openRoomSwitcher: () -> Unit = { showRoomSwitcher = true }
 
                 val openTasksSection: (TaskSection) -> Unit = { section ->
                     requestedTaskSection = section
@@ -333,7 +330,6 @@ class MainActivity : ComponentActivity() {
                                         preferences.balanceHidden = balanceHidden
                                     },
                                     onToggleTask = { taskViewModel.toggleTaskCompletion(it) },
-                                    onOpenRoomSwitcher = openRoomSwitcher,
                                     onNavigateToMoney = { openTopLevel(Screen.Money) },
                                     onNavigateToTasks = { openTasksSection(TaskSection.TODAY) },
                                     onNavigateToHabits = { openTasksSection(TaskSection.HABITS) },
@@ -360,8 +356,7 @@ class MainActivity : ComponentActivity() {
 
                             composable(Screen.ReadListen.route) {
                                 ReadListenScreen(
-                                    onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    onOpenMenu = goHome
                                 )
                             }
 
@@ -371,7 +366,6 @@ class MainActivity : ComponentActivity() {
                                     quickAdd = moneyQuickAdd,
                                     onQuickAddConsumed = { moneyQuickAdd = null },
                                     onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher,
                                     homeOrbExpanded = homeOrbExpanded
                                 )
                             }
@@ -384,7 +378,6 @@ class MainActivity : ComponentActivity() {
                                     openAddRequest = taskQuickAdd,
                                     onOpenAddConsumed = { taskQuickAdd = false },
                                     onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher,
                                     homeOrbExpanded = homeOrbExpanded
                                 )
                             }
@@ -392,16 +385,14 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.Fitness.route) {
                                 HealthScreen(
                                     viewModel = healthViewModel,
-                                    onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    onOpenMenu = goHome
                                 )
                             }
 
                             composable(Screen.Arena.route) {
                                 ArenaScreen(
                                     viewModel = arenaViewModel,
-                                    onOpenMenu = goHome,
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    onOpenMenu = goHome
                                 )
                             }
 
@@ -445,8 +436,7 @@ class MainActivity : ComponentActivity() {
                                         balanceHidden = preferences.balanceHidden
                                         healthViewModel.reloadTargets()
                                         GroveWidgets.refreshAll(this@MainActivity)
-                                    },
-                                    onOpenRoomSwitcher = openRoomSwitcher
+                                    }
                                 )
                             }
                         }
@@ -465,13 +455,6 @@ class MainActivity : ComponentActivity() {
                         .navigationBarsPadding()
                         .padding(bottom = if (playback.mediaId != null) 100.dp else 12.dp)
                 )
-                }
-                if (showRoomSwitcher) {
-                    RoomSwitcherSheet(
-                        currentRoom = currentRoom,
-                        onDismiss = { showRoomSwitcher = false },
-                        onSelectRoom = { room -> openTopLevel(room.toScreen()) }
-                    )
                 }
             }
         }

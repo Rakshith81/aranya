@@ -79,7 +79,6 @@ import com.rakshith.mypersonalos.ui.theme.RoomEmptyState
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphBadge
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphs
 import com.rakshith.mypersonalos.ui.theme.RoomSectionHeader
-import com.rakshith.mypersonalos.ui.theme.RoomSwitcherPill
 import com.rakshith.mypersonalos.ui.theme.categoryGlyph
 import com.rakshith.mypersonalos.ui.theme.eyebrow
 import com.rakshith.mypersonalos.ui.theme.expenseColor
@@ -122,8 +121,7 @@ fun DashboardScreen(
     onAddTask: () -> Unit,
     briefStoryTitle: String? = null,
     briefPodcastTitle: String? = null,
-    onNavigateToHabits: () -> Unit = onNavigateToTasks,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onNavigateToHabits: () -> Unit = onNavigateToTasks
 ) {
     val done = todayTasks.count { it.isCompleted }
     val total = todayTasks.size
@@ -138,8 +136,7 @@ fun DashboardScreen(
         item {
             DashboardHeader(
                 displayName = displayName,
-                onOpenSettings = onNavigateToSettings,
-                onOpenRoomSwitcher = onOpenRoomSwitcher
+                onOpenSettings = onNavigateToSettings
             )
         }
 
@@ -391,8 +388,7 @@ fun DashboardScreen(
 @Composable
 private fun DashboardHeader(
     displayName: String,
-    onOpenSettings: () -> Unit,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onOpenSettings: () -> Unit
 ) {
     val hour = LocalTime.now().hour
     val hallway = roomPalette(Room.HALLWAY)
@@ -410,13 +406,6 @@ private fun DashboardHeader(
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            if (onOpenRoomSwitcher != null) {
-                RoomSwitcherPill(
-                    room = Room.HALLWAY,
-                    onClick = onOpenRoomSwitcher,
-                    modifier = Modifier.padding(end = 2.dp)
-                )
-            }
             IconButton(onClick = onOpenSettings) {
                 Surface(shape = CircleShape, color = hallway.soft) {
                     Text(

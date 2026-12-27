@@ -107,8 +107,7 @@ fun SettingsScreen(
     noteCount: Int,
     exerciseCount: Int,
     mealCount: Int,
-    onDataRestored: () -> Unit,
-    onOpenRoomSwitcher: (() -> Unit)? = null
+    onDataRestored: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -181,8 +180,7 @@ fun SettingsScreen(
                     RoomTopBarTitle(
                         room = Room.WORKSHOP,
                         title = "Settings",
-                        eyebrowSuffix = "make it yours",
-                        onClick = onOpenRoomSwitcher
+                        eyebrowSuffix = "make it yours"
                     )
                 },
                 navigationIcon = {
