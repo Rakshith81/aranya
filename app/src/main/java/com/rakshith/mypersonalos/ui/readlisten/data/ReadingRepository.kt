@@ -33,10 +33,10 @@ class ReadingRepository(context: Context) {
     suspend fun lastFetchedAtMillis(): Long? = dao.lastFetchedAtMillis()
 
     suspend fun ensureSeeded() {
-        if (!preferences.readingSeeded) {
-            if (dao.sourceCount() == 0) dao.saveSources(ReadingDefaults.sources)
-            preferences.readingSeeded = true
-        }
+        // A seeded preference can outlive an empty cache (for example after a
+        // database rename), which would otherwise leave Read & Listen blank.
+        if (dao.sourceCount() == 0) dao.saveSources(ReadingDefaults.sources)
+        if (!preferences.readingSeeded) preferences.readingSeeded = true
     }
 
     suspend fun refreshAll(): ReadingRefreshResult = coroutineScope {
