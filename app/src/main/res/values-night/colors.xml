@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_background">#FF171513</color>
-    <color name="app_accent">#FFEAA58D</color>
-    <color name="app_accent_deep">#FFF3ECE4</color>
+    <color name="app_background">#FF131314</color>
+    <color name="app_accent">#FF8AB4F8</color>
+    <color name="app_accent_deep">#FFF1F3F4</color>
 
-    <!-- Aranya widget palette (dark): soft warm charcoal + clay accent -->
-    <color name="widget_surface">#FF1F1C19</color>
-    <color name="widget_surface_alt">#FF2A2521</color>
-    <color name="widget_line">#FF3A342F</color>
-    <color name="widget_ink">#FFF3ECE4</color>
-    <color name="widget_ink_muted">#FFB7A99E</color>
-    <color name="widget_accent">#FFEAA58D</color>
-    <color name="widget_on_accent">#FF3A1A0E</color>
-    <color name="widget_accent_soft">#FF4A2B20</color>
-    <color name="widget_expense">#FFE3A199</color>
-    <color name="widget_check_bg">#FF342422</color>
-    <color name="widget_check_text">#FFE3A199</color>
+    <!-- Play Store Material widget palette (dark): graphite base, cool text, Play light blue -->
+    <color name="widget_surface">#FF1E1F20</color>
+    <color name="widget_surface_alt">#FF282A2C</color>
+    <color name="widget_line">#FF3C4043</color>
+    <color name="widget_ink">#FFF1F3F4</color>
+    <color name="widget_ink_muted">#FF9AA0A6</color>
+    <color name="widget_accent">#FF8AB4F8</color>
+    <color name="widget_on_accent">#FF0B2A52</color>
+    <color name="widget_accent_soft">#FF1B2635</color>
+    <color name="widget_expense">#FFF28B82</color>
+    <color name="widget_check_bg">#FF2A2134</color>
+    <color name="widget_check_text">#FFD7AEFB</color>
 
-    <color name="widget_hero_text">#FFF3ECE4</color>
-    <color name="widget_hero_muted">#FFB7A99E</color>
-    <color name="widget_hero_sage">#FFEAA58D</color>
-    <color name="widget_hero_income">#FFB9C2EA</color>
-    <color name="widget_hero_expense">#FFF0A68F</color>
-    <color name="widget_hero_tint">#FFEAA58D</color>
-    <color name="widget_hero_tint_soft">#FF3E2A21</color>
+    <color name="widget_hero_text">#FFF1F3F4</color>
+    <color name="widget_hero_muted">#FF9AA0A6</color>
+    <color name="widget_hero_sage">#FF8AB4F8</color>
+    <color name="widget_hero_income">#FFAECBFA</color>
+    <color name="widget_hero_expense">#FFF28B82</color>
+    <color name="widget_hero_tint">#FF8AB4F8</color>
+    <color name="widget_hero_tint_soft">#FF1B2635</color>
 
-    <!-- Room accents used on home-screen widgets (night): dusk versions of Counting Room, Library, Nook -->
-    <color name="widget_money_accent">#FFF0A68F</color>
-    <color name="widget_money_soft">#FF35271F</color>
-    <color name="widget_money_line">#FF4A3A30</color>
-    <color name="widget_money_brass">#FFE8B85C</color>
-    <color name="widget_money_plum">#FF9E8FC7</color>
-    <color name="widget_library_accent">#FFE3A199</color>
-    <color name="widget_library_soft">#FF342422</color>
-    <color name="widget_library_line">#FF47342F</color>
-    <color name="widget_library_brass">#FFE8B85C</color>
-    <color name="widget_nook_accent">#FFD0A3B8</color>
-    <color name="widget_nook_brass">#FFE8B85C</color>
-    <color name="widget_nook_soft">#FF30242B</color>
-    <color name="widget_nook_line">#FF46343D</color>
-    <color name="widget_nook_clay">#FFE3A199</color>
+    <!-- Room accents used on home-screen widgets (night): Money, Library, Nook -->
+    <color name="widget_money_accent">#FFA8C7FA</color>
+    <color name="widget_money_soft">#FF1B2636</color>
+    <color name="widget_money_line">#FF2D3B52</color>
+    <color name="widget_money_brass">#FFFFB547</color>
+    <color name="widget_money_plum">#FFD7AEFB</color>
+    <color name="widget_library_accent">#FFD7AEFB</color>
+    <color name="widget_library_soft">#FF2A2134</color>
+    <color name="widget_library_line">#FF44325A</color>
+    <color name="widget_library_brass">#FFFFB547</color>
+    <color name="widget_nook_accent">#FFFF8AB3</color>
+    <color name="widget_nook_brass">#FFFFB547</color>
+    <color name="widget_nook_soft">#FF2E1F27</color>
+    <color name="widget_nook_line">#FF4A2C39</color>
+    <color name="widget_nook_clay">#FFF28B82</color>
 </resources>

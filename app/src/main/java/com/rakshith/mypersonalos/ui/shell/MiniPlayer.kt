@@ -74,18 +74,18 @@ fun MiniPlayerBar(
         (positionMillis.toFloat() / durationMillis.toFloat()).coerceIn(0f, 1f)
     } else 0f
 
-    val containerColor = if (darkChrome) Color(0xFF10141A) else MaterialTheme.colorScheme.surfaceContainerHigh
+    val containerColor = if (darkChrome) Color(0xFF1E1F20) else MaterialTheme.colorScheme.surfaceContainerHigh
     val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
-    val contentColor = if (darkChrome) Color(0xFFF4F6F9) else MaterialTheme.colorScheme.onSurface
-    val mutedColor = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
-    val accentColor = if (darkChrome) Color(0xFFFFC15A) else MaterialTheme.colorScheme.primary
+    val contentColor = if (darkChrome) Color(0xFFF1F3F4) else MaterialTheme.colorScheme.onSurface
+    val mutedColor = if (darkChrome) Color(0xB39AA0A6) else MaterialTheme.colorScheme.onSurfaceVariant
+    val accentColor = if (darkChrome) Color(0xFF8AB4F8) else MaterialTheme.colorScheme.primary
     val trackColor = if (darkChrome) Color(0x24FFFFFF) else MaterialTheme.colorScheme.surfaceVariant
     val artBrush = if (darkChrome) {
-        Brush.linearGradient(listOf(Color(0xFF2B2118), Color(0xFF1A1410)))
+        Brush.linearGradient(listOf(Color(0xFF282A2C), Color(0xFF1E1F20)))
     } else {
         heroBrush()
     }
-    val artTint = if (darkChrome) Color(0xFFFFC15A) else heroTextColor()
+    val artTint = if (darkChrome) Color(0xFF8AB4F8) else heroTextColor()
 
     Surface(
         modifier = Modifier

@@ -134,9 +134,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private val TaskAccent = Color(0xFFB0563B)
-private val TaskAccentDark = Color(0xFFEAA58D)
-
 enum class TaskSection(val label: String, val subtitle: String, val icon: ImageVector) {
     TODAY("To-do", "Plan it · do it · close the day", Icons.Default.TaskAlt),
     CALENDAR("Calendar", "See the month at a glance", Icons.Default.CalendarMonth),

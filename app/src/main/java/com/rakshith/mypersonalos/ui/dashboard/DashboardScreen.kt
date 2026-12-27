@@ -78,7 +78,6 @@ import com.rakshith.mypersonalos.ui.theme.Room
 import com.rakshith.mypersonalos.ui.theme.RoomEmptyState
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphBadge
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphs
-import com.rakshith.mypersonalos.ui.theme.RoomMiniArt
 import com.rakshith.mypersonalos.ui.theme.RoomSectionHeader
 import com.rakshith.mypersonalos.ui.theme.RoomSwitcherPill
 import com.rakshith.mypersonalos.ui.theme.categoryGlyph
@@ -116,8 +115,6 @@ fun DashboardScreen(
     onToggleTask: (Task) -> Unit,
     onNavigateToMoney: () -> Unit,
     onNavigateToTasks: () -> Unit,
-    onNavigateToFitness: () -> Unit,
-    onNavigateToArena: () -> Unit,
     onNavigateToReadListen: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onAddExpense: () -> Unit,
@@ -190,46 +187,6 @@ fun DashboardScreen(
                     onClick = onAddTask,
                     modifier = Modifier.weight(1f)
                 )
-            }
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RoomSectionHeader(title = "Your spaces", room = Room.HALLWAY)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    SpaceTile(
-                        room = Room.LIBRARY,
-                        label = "Tasks",
-                        onClick = onNavigateToTasks,
-                        modifier = Modifier.weight(1f)
-                    )
-                    SpaceTile(
-                        room = Room.STUDIO,
-                        label = "Fitness",
-                        onClick = onNavigateToFitness,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    SpaceTile(
-                        room = Room.ARENA,
-                        label = "Arena",
-                        onClick = onNavigateToArena,
-                        modifier = Modifier.weight(1f)
-                    )
-                    SpaceTile(
-                        room = Room.MONEY,
-                        label = "Money",
-                        onClick = onNavigateToMoney,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
             }
         }
 
@@ -736,54 +693,6 @@ private fun QuickAddChip(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
-        }
-    }
-}
-
-@Composable
-private fun SpaceTile(
-    room: Room,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = roomPalette(room)
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            RoomMiniArt(
-                room = room,
-                modifier = Modifier.fillMaxWidth().height(78.dp),
-                corner = 14.dp
-            )
-            Column(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    room.eyebrow,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.accent,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }

@@ -13,8 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
  * stays dark even while the rest of the app is in light mode.
  */
 object Forge {
-    val Obsidian = Color(0xFF07080A)
-    val Charcoal = Color(0xFF0E1114)
+    val Obsidian = Color(0xFF131314)
+    val Charcoal = Color(0xFF1E1F20)
     val Slate = Color(0xFF15191E)
     val Elev = Color(0xFF1B2026)
     val Panel = Color(0xFF161A1F)

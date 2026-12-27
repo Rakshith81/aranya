@@ -15,82 +15,82 @@ import androidx.compose.ui.unit.dp
 
 val LocalAppDarkTheme = staticCompositionLocalOf { false }
 
-// Material 3 roles: warm neutrals carry the surfaces, muted clay marks only
-// primary actions and selected states. All body text pairs pass WCAG AA.
+// Play Store Material roles: crisp white/fog surfaces in light, #131314 graphite
+// in dark, with Google Play blue reserved for primary actions and selection.
 private val LightColorScheme = lightColorScheme(
-    primary = Terracotta,
+    primary = PlayBlue,
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = ClayWash,
-    onPrimaryContainer = ClayWashDeep,
+    primaryContainer = PlayBlueWash,
+    onPrimaryContainer = PlayBlueWashDeep,
     secondary = InkSoft,
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFEFE6DC),
+    secondaryContainer = Color(0xFFE8EAED),
     onSecondaryContainer = Ink,
     tertiary = InvestmentInk,
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF5E8D2),
-    onTertiaryContainer = Color(0xFF3B2708),
-    background = Paper,
+    tertiaryContainer = Color(0xFFF3ECFD),
+    onTertiaryContainer = Color(0xFF2D1654),
+    background = CanvasLight,
     onBackground = Ink,
-    surface = PaperLow,
+    surface = SurfaceLight,
     onSurface = Ink,
-    surfaceVariant = Color(0xFFF1EBE3),
+    surfaceVariant = SurfaceMutedLight,
     onSurfaceVariant = InkSoft,
-    surfaceTint = PaperLow,
-    surfaceBright = Color(0xFFFFFDFB),
-    surfaceDim = Color(0xFFEFEAE3),
-    surfaceContainerLowest = Color(0xFFFFFDFB),
-    surfaceContainerLow = Color(0xFFFBF8F4),
-    surfaceContainer = Color(0xFFF8F5F0),
-    surfaceContainerHigh = Color(0xFFF4EFE8),
-    surfaceContainerHighest = Color(0xFFEFE9E1),
-    outline = Color(0xFF9C9087),
+    surfaceTint = SurfaceLight,
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE8EAED),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8F9FA),
+    surfaceContainer = Color(0xFFF1F3F4),
+    surfaceContainerHigh = Color(0xFFE8EAED),
+    surfaceContainerHighest = Color(0xFFE3E5E8),
+    outline = Color(0xFF80868B),
     outlineVariant = Line,
-    error = Color(0xFFB3261E),
+    error = Color(0xFFD93025),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
+    errorContainer = Color(0xFFFCE8E6),
+    onErrorContainer = Color(0xFF601410),
     inverseSurface = Ink,
-    inverseOnSurface = Paper,
-    inversePrimary = TerracottaLight
+    inverseOnSurface = CanvasLight,
+    inversePrimary = PlayBlueLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TerracottaLight,
-    onPrimary = Color(0xFF3A1A0E),
-    primaryContainer = TerracottaDark,
-    onPrimaryContainer = Color(0xFFFFDAD0),
-    secondary = Color(0xFFD9C8BC),
-    onSecondary = Color(0xFF2F2722),
-    secondaryContainer = Color(0xFF3E3530),
-    onSecondaryContainer = Color(0xFFF2E6DC),
+    primary = PlayBlueLight,
+    onPrimary = Color(0xFF0B2A52),
+    primaryContainer = PlayBlueDark,
+    onPrimaryContainer = Color(0xFFD2E3FC),
+    secondary = Color(0xFFBDC1C6),
+    onSecondary = Color(0xFF202124),
+    secondaryContainer = Color(0xFF3C4043),
+    onSecondaryContainer = Color(0xFFE8EAED),
     tertiary = InvestmentInkDark,
-    onTertiary = Color(0xFF3F2C0D),
-    tertiaryContainer = Color(0xFF57401E),
-    onTertiaryContainer = Color(0xFFFFE2B8),
-    background = Night,
+    onTertiary = Color(0xFF3A1A5E),
+    tertiaryContainer = Color(0xFF4A2A73),
+    onTertiaryContainer = Color(0xFFF0DBFF),
+    background = CanvasDark,
     onBackground = NightText,
     surface = NightSurface,
     onSurface = NightText,
     surfaceVariant = NightElevated,
     onSurfaceVariant = NightMuted,
     surfaceTint = NightSurface,
-    surfaceBright = Color(0xFF423A34),
-    surfaceDim = Night,
-    surfaceContainerLowest = Color(0xFF12100E),
-    surfaceContainerLow = Color(0xFF1B1816),
-    surfaceContainer = Color(0xFF211D1A),
-    surfaceContainerHigh = Color(0xFF2B2521),
-    surfaceContainerHighest = Color(0xFF352E29),
-    outline = Color(0xFF857970),
+    surfaceBright = Color(0xFF3C4043),
+    surfaceDim = CanvasDark,
+    surfaceContainerLowest = Color(0xFF0E0F0F),
+    surfaceContainerLow = Color(0xFF1A1B1C),
+    surfaceContainer = Color(0xFF1E1F20),
+    surfaceContainerHigh = Color(0xFF282A2C),
+    surfaceContainerHighest = Color(0xFF303134),
+    outline = Color(0xFF9AA0A6),
     outlineVariant = NightLine,
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
+    error = Color(0xFFF28B82),
+    onError = Color(0xFF601410),
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFF9DEDC),
     inverseSurface = NightText,
-    inverseOnSurface = Color(0xFF1B1816),
-    inversePrimary = Terracotta
+    inverseOnSurface = Color(0xFF1E1F20),
+    inversePrimary = PlayBlue
 )
 
 private val AppShapes = Shapes(
@@ -133,9 +133,7 @@ fun warningColor(): Color = if (LocalAppDarkTheme.current) WarningInkDark else W
 fun skyColor(): Color = if (LocalAppDarkTheme.current) SkyInkDark else SkyInk
 
 /**
- * Soft hero card wash: warm peach-sand in light, soft cocoa in dark.
- * Echoes Headspace's warm cream canvases and Notion's paper tone without
- * loud colour blocks. All text on it stays AA in both themes.
+ * Soft hero card wash: crisp blue-tinted material in light, deep slate in dark.
  */
 @Composable
 fun heroBrush(): Brush = Brush.linearGradient(

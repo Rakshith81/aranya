@@ -1,4 +1,4 @@
-package com.rakshith.mypersonalos
+﻿package com.rakshith.mypersonalos
 
 import android.content.Intent
 import android.os.Bundle
@@ -337,8 +337,6 @@ class MainActivity : ComponentActivity() {
                                     onNavigateToMoney = { openTopLevel(Screen.Money) },
                                     onNavigateToTasks = { openTasksSection(TaskSection.TODAY) },
                                     onNavigateToHabits = { openTasksSection(TaskSection.HABITS) },
-                                    onNavigateToFitness = { openTopLevel(Screen.Fitness) },
-                                    onNavigateToArena = { openTopLevel(Screen.Arena) },
                                     onNavigateToReadListen = { openTopLevel(Screen.ReadListen) },
                                     onNavigateToSettings = {
                                         navController.navigate(Screen.Settings.route)
@@ -527,9 +525,9 @@ private fun HomeOrb(
     onSelectRoom: (Room) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (darkChrome) Color(0xFF10141A) else MaterialTheme.colorScheme.surface
+    val containerColor = if (darkChrome) Color(0xFF1E1F20) else MaterialTheme.colorScheme.surface
     val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
-    val contentColor = if (darkChrome) Color(0xFFF4F6F9) else MaterialTheme.colorScheme.onSurface
+    val contentColor = if (darkChrome) Color(0xFFF1F3F4) else MaterialTheme.colorScheme.onSurface
     val homeAccent = orbRoomAccent(Room.HALLWAY, darkChrome)
     val collapsedInteraction = if (expanded) {
         Modifier
@@ -693,7 +691,7 @@ private fun OrbRoomCell(
 ) {
     val active = room == currentRoom
     val accent = orbRoomAccent(room, darkChrome)
-    val inactiveTint = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
+    val inactiveTint = if (darkChrome) Color(0xB39AA0A6) else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = modifier
             .width(width)
@@ -734,7 +732,7 @@ private fun OrbCloseCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val inactiveTint = if (darkChrome) Color(0xB3CBD2DC) else MaterialTheme.colorScheme.onSurfaceVariant
+    val inactiveTint = if (darkChrome) Color(0xB39AA0A6) else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = modifier
             .width(42.dp)
@@ -761,13 +759,13 @@ private fun OrbCloseCell(
 private fun orbRoomAccent(room: Room, darkChrome: Boolean): Color =
     if (darkChrome) {
         when (room) {
-            Room.HALLWAY -> Color(0xFFFFD27A)
-            Room.MONEY -> Color(0xFFF0A68F)
-            Room.LIBRARY -> Color(0xFFE3A199)
-            Room.NOOK -> Color(0xFFD0A3B8)
-            Room.STUDIO -> Color(0xFFA9BCCB)
-            Room.ARENA -> Color(0xFFA9C4E4)
-            Room.WORKSHOP -> Color(0xFFE0B48C)
+            Room.HALLWAY -> Color(0xFF8AB4F8)
+            Room.MONEY -> Color(0xFFA8C7FA)
+            Room.LIBRARY -> Color(0xFFD7AEFB)
+            Room.NOOK -> Color(0xFFFF8AB3)
+            Room.STUDIO -> Color(0xFFFFB547)
+            Room.ARENA -> Color(0xFFFF6B5A)
+            Room.WORKSHOP -> Color(0xFFBDC1C6)
         }
     } else {
         roomPalette(room).accent

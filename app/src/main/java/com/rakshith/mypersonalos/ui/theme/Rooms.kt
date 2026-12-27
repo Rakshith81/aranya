@@ -142,49 +142,49 @@ fun roomPalette(room: Room): RoomPalette {
 private fun lightRoomPalette(room: Room): RoomPalette = when (room) {
     Room.HALLWAY -> RoomPalette(
         isDark = false,
-        accent = Color(0xFFA95036), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF7E6DC), line = Color(0xFFE9D2C3),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF4E8D6),
+        accent = Color(0xFF1A73E8), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFEEF4FE), line = Color(0xFFD6E4FB),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = null, bannerNightRes = null, miniRes = null, miniNightRes = null
     )
     Room.MONEY -> RoomPalette(
         isDark = false,
-        accent = Color(0xFFA95036), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF6E7DA), line = Color(0xFFEAD7C4),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF4E8D6),
+        accent = Color(0xFF3949AB), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFEEF0FB), line = Color(0xFFD9DDF5),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = R.drawable.room_money, bannerNightRes = R.drawable.room_money_night,
         miniRes = R.drawable.mini_money, miniNightRes = R.drawable.mini_money
     )
     Room.LIBRARY -> RoomPalette(
         isDark = false,
-        accent = Color(0xFF7E2F2A), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF4E8D6), line = Color(0xFFE6D2B8),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF3E3CC),
+        accent = Color(0xFF7B3FE4), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF3ECFD), line = Color(0xFFE3D4F8),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = R.drawable.room_library, bannerNightRes = R.drawable.room_library_night,
         miniRes = R.drawable.mini_tasks, miniNightRes = R.drawable.mini_tasks_night
     )
     Room.STUDIO -> RoomPalette(
         isDark = false,
-        accent = Color(0xFF46688A), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFE9EDF0), line = Color(0xFFCFD9E2),
-        altAccent = Color(0xFF8B5A3C), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF3E3D7),
+        accent = Color(0xFFE37400), onAccent = Color(0xFF2B1700), soft = Color(0xFFFFF3E0), line = Color(0xFFFADCB3),
+        altAccent = Color(0xFF1A73E8), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFE8F0FE),
         bannerRes = R.drawable.room_studio, bannerNightRes = R.drawable.room_studio_night,
         miniRes = R.drawable.mini_fitness, miniNightRes = R.drawable.mini_fitness_night
     )
     Room.NOOK -> RoomPalette(
         isDark = false,
-        accent = Color(0xFF6E4A5E), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF1E6E4), line = Color(0xFFE4D2D6),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF4E8D6),
+        accent = Color(0xFFC2185B), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFFDEBF2), line = Color(0xFFF8CDDD),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = R.drawable.room_nook, bannerNightRes = R.drawable.room_nook_night,
         miniRes = null, miniNightRes = null
     )
     Room.ARENA -> RoomPalette(
         isDark = false,
-        accent = Color(0xFF3E5F8A), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFE8EDF3), line = Color(0xFFD2DCE7),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF4E8D6),
+        accent = Color(0xFFE62E2D), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFFDECEC), line = Color(0xFFF9CACA),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = R.drawable.arena_room_cricket, bannerNightRes = R.drawable.arena_room_f1,
         miniRes = R.drawable.arena_room_cricket, miniNightRes = R.drawable.arena_room_cricket
     )
     Room.WORKSHOP -> RoomPalette(
         isDark = false,
-        accent = Color(0xFF8C3B2E), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF0E7DC), line = Color(0xFFE2D3C1),
-        altAccent = Color(0xFF8A5E22), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFF4E8D6),
+        accent = Color(0xFF5F6368), onAccent = Color(0xFFFFFFFF), soft = Color(0xFFF1F3F4), line = Color(0xFFDADCE0),
+        altAccent = Color(0xFFB06000), altOnAccent = Color(0xFFFFFFFF), altSoft = Color(0xFFFEF3E3),
         bannerRes = R.drawable.room_workshop, bannerNightRes = R.drawable.room_workshop_night,
         miniRes = R.drawable.mini_settings, miniNightRes = R.drawable.mini_settings_night
     )
@@ -193,49 +193,49 @@ private fun lightRoomPalette(room: Room): RoomPalette = when (room) {
 private fun darkRoomPalette(room: Room): RoomPalette = when (room) {
     Room.HALLWAY -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFF0A68F), onAccent = Color(0xFF3A1A0E), soft = Color(0xFF352720), line = Color(0xFF4A3A30),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFF8AB4F8), onAccent = Color(0xFF0B2A52), soft = Color(0xFF1B2533), line = Color(0xFF2D3C50),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = null, bannerNightRes = null, miniRes = null, miniNightRes = null
     )
     Room.MONEY -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFF0A68F), onAccent = Color(0xFF3A1A0E), soft = Color(0xFF35271F), line = Color(0xFF4A3A30),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFFA8C7FA), onAccent = Color(0xFF10243E), soft = Color(0xFF1B2636), line = Color(0xFF2D3B52),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = R.drawable.room_money_night, bannerNightRes = R.drawable.room_money_night,
         miniRes = R.drawable.mini_money, miniNightRes = R.drawable.mini_money
     )
     Room.LIBRARY -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFE3A199), onAccent = Color(0xFF3A1A14), soft = Color(0xFF342422), line = Color(0xFF47342F),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFFD7AEFB), onAccent = Color(0xFF3A1A5E), soft = Color(0xFF2A2134), line = Color(0xFF44325A),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = R.drawable.room_library_night, bannerNightRes = R.drawable.room_library_night,
         miniRes = R.drawable.mini_tasks_night, miniNightRes = R.drawable.mini_tasks_night
     )
     Room.STUDIO -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFA9BCCB), onAccent = Color(0xFF14232F), soft = Color(0xFF222B33), line = Color(0xFF34414D),
-        altAccent = Color(0xFFE7C9BC), altOnAccent = Color(0xFF2F1D12), altSoft = Color(0xFF30251F),
+        accent = Color(0xFFFFB547), onAccent = Color(0xFF3D2600), soft = Color(0xFF33281A), line = Color(0xFF4D3B24),
+        altAccent = Color(0xFF8AB4F8), altOnAccent = Color(0xFF0B2A52), altSoft = Color(0xFF1B2636),
         bannerRes = R.drawable.room_studio_night, bannerNightRes = R.drawable.room_studio_night,
         miniRes = R.drawable.mini_fitness_night, miniNightRes = R.drawable.mini_fitness_night
     )
     Room.NOOK -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFD0A3B8), onAccent = Color(0xFF2B1823), soft = Color(0xFF30242B), line = Color(0xFF46343D),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFFFF8AB3), onAccent = Color(0xFF4A0E25), soft = Color(0xFF2E1F27), line = Color(0xFF4A2C39),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = R.drawable.room_nook_night, bannerNightRes = R.drawable.room_nook_night,
         miniRes = null, miniNightRes = null
     )
     Room.ARENA -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFA9C4E4), onAccent = Color(0xFF12202F), soft = Color(0xFF222B33), line = Color(0xFF34414D),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFFFF6B5A), onAccent = Color(0xFF4A110D), soft = Color(0xFF33201E), line = Color(0xFF532E2A),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = R.drawable.arena_room_f1, bannerNightRes = R.drawable.arena_room_f1,
         miniRes = R.drawable.arena_room_cricket, miniNightRes = R.drawable.arena_room_cricket
     )
     Room.WORKSHOP -> RoomPalette(
         isDark = true,
-        accent = Color(0xFFE0B48C), onAccent = Color(0xFF2F1A10), soft = Color(0xFF312720), line = Color(0xFF45382F),
-        altAccent = Color(0xFFE8B85C), altOnAccent = Color(0xFF2F1A10), altSoft = Color(0xFF33291F),
+        accent = Color(0xFFBDC1C6), onAccent = Color(0xFF202124), soft = Color(0xFF26282B), line = Color(0xFF3C4043),
+        altAccent = Color(0xFFFFB547), altOnAccent = Color(0xFF3A2400), altSoft = Color(0xFF33281A),
         bannerRes = R.drawable.room_workshop_night, bannerNightRes = R.drawable.room_workshop_night,
         miniRes = R.drawable.mini_settings_night, miniNightRes = R.drawable.mini_settings_night
     )
@@ -709,10 +709,10 @@ object RoomGlyphs {
 fun glyphToneColor(tone: GlyphTone): Color {
     val dark = LocalAppDarkTheme.current
     return when (tone) {
-        GlyphTone.CLAY -> if (dark) Color(0xFFF0A68F) else Color(0xFFA95036)
-        GlyphTone.BRASS -> if (dark) Color(0xFFE8B85C) else Color(0xFF8A5E22)
-        GlyphTone.BLUE -> if (dark) Color(0xFFA9BCCB) else Color(0xFF46688A)
-        GlyphTone.PLUM -> if (dark) Color(0xFFD0A3B8) else Color(0xFF6E4A5E)
+        GlyphTone.CLAY -> if (dark) Color(0xFFFF8A80) else Color(0xFFD93025)
+        GlyphTone.BRASS -> if (dark) Color(0xFFFFB547) else Color(0xFFE37400)
+        GlyphTone.BLUE -> if (dark) Color(0xFF8AB4F8) else Color(0xFF1A73E8)
+        GlyphTone.PLUM -> if (dark) Color(0xFFD7AEFB) else Color(0xFF7B3FE4)
     }
 }
 

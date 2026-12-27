@@ -95,10 +95,10 @@ import kotlinx.coroutines.delay
  * Deliberately dark in both app themes, and it never uses green.
  */
 object ArenaPalette {
-    val Bg = Color(0xFF080A0D)
-    val Panel = Color(0xFF10141A)
-    val PanelHigh = Color(0xFF171C24)
-    val Card = Color(0xFF12171E)
+    val Bg = Color(0xFF131314)
+    val Panel = Color(0xFF1E1F20)
+    val PanelHigh = Color(0xFF282A2C)
+    val Card = Color(0xFF1E1F20)
     val Line = Color(0x17FFFFFF)
     val LineStrong = Color(0x2EFFFFFF)
     val Text = Color(0xFFF4F6F9)
