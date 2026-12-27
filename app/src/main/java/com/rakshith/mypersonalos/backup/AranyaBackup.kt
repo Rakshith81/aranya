@@ -34,8 +34,8 @@ import java.time.LocalDate
  * current data; everything is parsed before any row is touched so a malformed
  * file cannot leave the database half-emptied.
  */
-object GroveBackup {
-    const val FORMAT = "grove-backup"
+object AranyaBackup {
+    const val FORMAT = "aranya-backup"
     /** Version 3 adds gym sessions and the shared weekly target; older backups still restore. */
     const val VERSION = 3
 

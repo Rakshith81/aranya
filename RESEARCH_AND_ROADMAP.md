@@ -1,4 +1,4 @@
-# Grove: research and development plan
+# Aranya: research and development plan
 
 ## Aranya 2.3.0 - Arena, Forge/Fuel upgrades, Assistant removed
 
@@ -23,9 +23,9 @@ The first end-to-end implementation pass now has the user's five main spaces, sw
 
 ## Reference applications and lessons
 
-| Reference | Patterns worth learning from | Grove approach | Deliberately avoid |
+| Reference | Patterns worth learning from | Aranya approach | Deliberately avoid |
 | --- | --- | --- | --- |
-| [Axio: Expense Tracker & Budget](https://play.google.com/store/apps/details?id=com.daamitt.walnut.app) and [Axio official site](https://www.axio.co.in/) | Monthly/daily spend views, budget limits and alerts, bill reminders, category summaries, and searchable transaction history. | Use a clear monthly overview, manual quick-add, category breakdowns, budget progress, and a simple investment contribution log. Keep amounts local and let users enter the records themselves. | Axio's SMS transaction import, credit products, live account data, and copied branding or exact interface. No UPI/bank feed in Grove.|
+| [Axio: Expense Tracker & Budget](https://play.google.com/store/apps/details?id=com.daamitt.walnut.app) and [Axio official site](https://www.axio.co.in/) | Monthly/daily spend views, budget limits and alerts, bill reminders, category summaries, and searchable transaction history. | Use a clear monthly overview, manual quick-add, category breakdowns, budget progress, and a simple investment contribution log. Keep amounts local and let users enter the records themselves. | Axio's SMS transaction import, credit products, live account data, and copied branding or exact interface. No UPI/bank feed in Aranya.|
 | [TickTick features](https://ticktick.com/features?language=en_us) and [official Help Center](https://help.ticktick.com/) | Quick task capture, priorities/lists, reminders, calendar views, habit check-ins, focus/Pomodoro, and progress statistics. | Carry those interaction patterns into Tasks, Habits, Schedule, and Study without reproducing the entire feature set before its foundations work. | No unnecessary complexity, collaboration, or cloud sync for a private single-user app.
 | Android fitness/nutrition | No external tracker has been selected as a design authority yet. | Start with manual workout/food logging, reusable entries, clear units, and honest estimated nutrition. Add charts after persistent data and summaries are correct. | Do not invent precise nutrition values or imply a food-database match that has not been verified.
 
@@ -78,7 +78,7 @@ Settings: privacy/access · backup · theme
 
 ## Limitations and decisions
 
-- **Finance reference and privacy choice:** Axio's [Google Play listing](https://play.google.com/store/apps/details?id=com.daamitt.walnut.app) describes SMS-based expense tracking. Grove will borrow only general dashboard and budget interaction patterns; its finance records will be entered manually, with no SMS permission, UPI feed, or bank connection. Investment tracking will record contribution entries and calculate totals/trends only; no prices, valuations, or return forecasts.
+- **Finance reference and privacy choice:** Axio's [Google Play listing](https://play.google.com/store/apps/details?id=com.daamitt.walnut.app) describes SMS-based expense tracking. Aranya will borrow only general dashboard and budget interaction patterns; its finance records will be entered manually, with no SMS permission, UPI feed, or bank connection. Investment tracking will record contribution entries and calculate totals/trends only; no prices, valuations, or return forecasts.
 
 - Gemini Nano availability is checked at runtime and can be absent on the user's phone. Its ML Kit Prompt API is currently beta. The app does not fall back to cloud AI or send the chat elsewhere. The installed phone still needs to be identified before benchmarking inference and memory.
 - Cloud AI requires a backend or another secure credential strategy; private API keys must not be embedded in the APK. Any external service needs an explicit privacy decision.

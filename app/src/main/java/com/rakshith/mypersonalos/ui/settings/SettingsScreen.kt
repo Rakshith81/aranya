@@ -77,8 +77,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.rakshith.mypersonalos.ThemeMode
-import com.rakshith.mypersonalos.backup.GroveBackup
-import com.rakshith.mypersonalos.ui.common.GroveTextField
+import com.rakshith.mypersonalos.backup.AranyaBackup
+import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.theme.Room
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphBadge
 import com.rakshith.mypersonalos.ui.theme.RoomGlyphs
@@ -130,7 +130,7 @@ fun SettingsScreen(
             backupFailed = false
             backupStatus = "Preparing backup…"
             runCatching {
-                val json = GroveBackup.export(context)
+                val json = AranyaBackup.export(context)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(json.toByteArray(Charsets.UTF_8))
@@ -160,7 +160,7 @@ fun SettingsScreen(
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                         ?: error("Could not read the selected file.")
                 }
-                GroveBackup.restore(context, json)
+                AranyaBackup.restore(context, json)
             }.onSuccess { summary ->
                 onDataRestored()
                 backupStatus = "Restored ${summary.transactions} transactions, " +
@@ -444,7 +444,7 @@ private fun ProfileCard(displayName: String, onDisplayNameChange: (String) -> Un
                 }
                 Icon(Icons.Default.Person, contentDescription = null, tint = workshop.accent)
             }
-            GroveTextField(
+            AranyaTextField(
                 value = draft,
                 onValueChange = { if (it.length <= 30) draft = it },
                 label = "Display name",

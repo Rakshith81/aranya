@@ -55,12 +55,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rakshith.mypersonalos.ui.common.GroveTextField
-import com.rakshith.mypersonalos.ui.common.categoryVisual
+import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.common.epochToLocalDate
 import com.rakshith.mypersonalos.ui.common.epochToUtcDateMillis
 import com.rakshith.mypersonalos.ui.common.localDateToEpochMillis
 import com.rakshith.mypersonalos.ui.common.utcDateMillisToLocalDate
+import com.rakshith.mypersonalos.ui.theme.RoomGlyphIcon
+import com.rakshith.mypersonalos.ui.theme.categoryGlyph
+import com.rakshith.mypersonalos.ui.theme.glyphToneColor
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -529,7 +531,7 @@ private fun CategoryChip(
     onClick: () -> Unit
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val visual = categoryVisual(name)
+    val glyph = categoryGlyph(name)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
@@ -540,12 +542,11 @@ private fun CategoryChip(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                visual.icon,
-                contentDescription = null,
-                modifier = Modifier.size(15.dp),
+            RoomGlyphIcon(
+                glyph = glyph,
+                size = 15.dp,
                 tint = if (selected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant
+                else glyphToneColor(glyph.tone)
             )
             Spacer(Modifier.width(5.dp))
             Text(
@@ -651,13 +652,13 @@ private fun EntryDetailsDialog(
         title = { Text("Entry details", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                GroveTextField(
+                AranyaTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = "Description (optional)",
                     placeholder = "Lunch with friends, Uber, Salary…"
                 )
-                GroveTextField(
+                AranyaTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = "Note (optional)",

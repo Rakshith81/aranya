@@ -1,6 +1,8 @@
 package com.rakshith.mypersonalos.ui.money
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -83,7 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rakshith.mypersonalos.R
 import com.rakshith.mypersonalos.ui.common.ChartBar
-import com.rakshith.mypersonalos.ui.common.GroveTextField
+import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.common.GroupedBarChart
 import com.rakshith.mypersonalos.ui.common.TagPill
 import com.rakshith.mypersonalos.ui.common.epochToLocalDate
@@ -106,6 +108,7 @@ import com.rakshith.mypersonalos.ui.theme.expenseColor
 import com.rakshith.mypersonalos.ui.theme.glyphToneColor
 import com.rakshith.mypersonalos.ui.theme.incomeColor
 import com.rakshith.mypersonalos.ui.theme.investmentColor
+import com.rakshith.mypersonalos.ui.theme.rememberReducedMotion
 import com.rakshith.mypersonalos.ui.theme.roomPalette
 import com.rakshith.mypersonalos.ui.theme.roomSettle
 import com.rakshith.mypersonalos.ui.theme.skyColor
@@ -173,6 +176,7 @@ fun MoneyManagerScreen(
     }
 
     val money = roomPalette(Room.MONEY)
+    val reducedMotion = rememberReducedMotion()
     val fabLift by animateDpAsState(
         targetValue = if (homeOrbExpanded) 60.dp else 0.dp,
         animationSpec = tween(durationMillis = 280),
@@ -238,8 +242,14 @@ fun MoneyManagerScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             MonthSwitcher(viewModel)
-            when (section) {
-                MoneySection.OVERVIEW -> MoneyOverview(
+            Crossfade(
+                targetState = section,
+                modifier = Modifier.fillMaxSize(),
+                animationSpec = if (reducedMotion) snap() else tween(180),
+                label = "moneySection"
+            ) { currentSection ->
+                when (currentSection) {
+                    MoneySection.OVERVIEW -> MoneyOverview(
                     viewModel = viewModel,
                     onAddEntry = { openNewEntry(false) },
                     onSetBudget = { budgetCategory = null; showBudgetDialog = true },
@@ -267,11 +277,12 @@ fun MoneyManagerScreen(
                     onEdit = { editingTransaction = it },
                     onDelete = { transactionToDelete = it }
                 )
-                MoneySection.INVEST -> MoneyInvestments(
-                    viewModel = viewModel,
-                    onAdd = { showInvestmentDialog = true },
-                    onDelete = { investmentToDelete = it }
-                )
+                    MoneySection.INVEST -> MoneyInvestments(
+                        viewModel = viewModel,
+                        onAdd = { showInvestmentDialog = true },
+                        onDelete = { investmentToDelete = it }
+                    )
+                }
             }
         }
     }
@@ -802,7 +813,7 @@ private fun MoneyActivity(
             }
         }
         item {
-            GroveTextField(
+            AranyaTextField(
                 value = query,
                 onValueChange = { query = it },
                 label = "Search",

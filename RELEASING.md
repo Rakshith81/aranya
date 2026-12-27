@@ -1,11 +1,11 @@
-# Releasing Grove
+# Releasing Aranya
 
-Grove is distributed as a signed APK through GitHub Releases. Obtainium watches
+Aranya is distributed as a signed APK through GitHub Releases. Obtainium watches
 the releases page and notifies the phone when a new version appears.
 
 ## Signing
 
-- Release keystore: `../keys/grove-release.jks` (outside this repository).
+- Release keystore: path configured in `keystore.properties` (outside this repository).
 - Passwords and alias: `keystore.properties` in the project root (git-ignored).
 - Certificate SHA-256: `83:B0:1F:BB:79:25:8A:90:79:AD:2B:38:F3:CC:1B:30:2E:7C:55:74:7A:CD:17:D2:5B:28:71:DD:C1:40:2C:D9`
 - Keep an offline backup of the keystore and password. Losing them means the
@@ -33,9 +33,9 @@ Without it, release builds are unsigned.
 4. Create a release with the APK attached:
 
    ```powershell
-   Copy-Item app\build\outputs\apk\release\app-release.apk "$env:TEMP\Grove-1.1.0.apk"
-   gh release create v1.1.0 "$env:TEMP\Grove-1.1.0.apk" `
-     --title "Grove 1.1.0" --notes "What changed"
+   Copy-Item app\build\outputs\apk\release\app-release.apk "$env:TEMP\Aranya-1.1.0.apk"
+   gh release create v1.1.0 "$env:TEMP\Aranya-1.1.0.apk" `
+     --title "Aranya 1.1.0" --notes "What changed"
    ```
 
 Do not commit APKs, `outputs/`, `keystore.properties`, or `*.jks`.

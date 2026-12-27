@@ -35,7 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.rakshith.mypersonalos.ui.common.GroveTextField
+import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.common.epochToUtcDateMillis
 import com.rakshith.mypersonalos.ui.common.formatMoney
 import com.rakshith.mypersonalos.ui.common.localDateToEpochMillis
@@ -111,7 +111,7 @@ fun AddTransactionDialog(
                     )
                 }
 
-                GroveTextField(
+                AranyaTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = "Description",
@@ -119,7 +119,7 @@ fun AddTransactionDialog(
                 )
 
                 val amountInvalid = amount.isNotBlank() && (numericAmount == null || numericAmount <= 0.0)
-                GroveTextField(
+                AranyaTextField(
                     value = amount,
                     onValueChange = { value ->
                         if (value.isEmpty() || value.matches(Regex("^\\d{0,9}(\\.\\d{0,2})?$"))) amount = value
@@ -130,7 +130,7 @@ fun AddTransactionDialog(
                     supportingText = if (amountInvalid) "Enter an amount greater than zero" else null
                 )
 
-                GroveTextField(
+                AranyaTextField(
                     value = category,
                     onValueChange = { category = it },
                     label = "Category",
@@ -154,7 +154,7 @@ fun AddTransactionDialog(
                     )
                 }
 
-                GroveTextField(
+                AranyaTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = "Note (optional)",
@@ -218,14 +218,14 @@ fun InvestmentDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                GroveTextField(
+                AranyaTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = "Name",
                     placeholder = "Index fund SIP"
                 )
                 val amountInvalid = amount.isNotBlank() && (numericAmount == null || numericAmount <= 0.0)
-                GroveTextField(
+                AranyaTextField(
                     value = amount,
                     onValueChange = { value ->
                         if (value.isEmpty() || value.matches(Regex("^\\d{0,9}(\\.\\d{0,2})?$"))) amount = value
@@ -252,7 +252,7 @@ fun InvestmentDialog(
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
-                GroveTextField(
+                AranyaTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = "Note (optional)",
@@ -313,7 +313,7 @@ fun BudgetDialog(
         title = { Text(title, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                GroveTextField(
+                AranyaTextField(
                     value = amount,
                     onValueChange = { value ->
                         if (value.isEmpty() || value.matches(Regex("^\\d{0,9}(\\.\\d{0,2})?$"))) amount = value

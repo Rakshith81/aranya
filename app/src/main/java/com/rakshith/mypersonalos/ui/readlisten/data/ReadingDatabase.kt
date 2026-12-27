@@ -24,7 +24,7 @@ abstract class ReadingDatabase : RoomDatabase() {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,
                 ReadingDatabase::class.java,
-                "grove-reading.db"
+                "aranya-reading.db"
             ).build().also { instance = it }
         }
     }

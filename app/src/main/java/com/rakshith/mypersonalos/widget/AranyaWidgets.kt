@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the data-backed Grove widgets in sync while the process is alive.
+ * Keeps the data-backed Aranya widgets in sync while the process is alive.
  * Room flows emit after any local write (including restores and widget
  * toggles), so the home screen never waits for the next periodic refresh.
  * The Money widget is intentionally not observed here: it holds no finance
  * data at all.
  */
 @OptIn(FlowPreview::class)
-object GroveWidgets {
+object AranyaWidgets {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile

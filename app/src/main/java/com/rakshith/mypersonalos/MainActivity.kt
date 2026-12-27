@@ -95,10 +95,11 @@ import com.rakshith.mypersonalos.ui.tasks.Task
 import com.rakshith.mypersonalos.ui.tasks.TaskManagerScreen
 import com.rakshith.mypersonalos.ui.tasks.TaskSection
 import com.rakshith.mypersonalos.ui.tasks.TaskViewModel
-import com.rakshith.mypersonalos.ui.theme.GroveTheme
+import com.rakshith.mypersonalos.ui.theme.AranyaTheme
 import com.rakshith.mypersonalos.ui.theme.Room
+import com.rakshith.mypersonalos.ui.theme.LocalAppDarkTheme
 import com.rakshith.mypersonalos.ui.theme.roomPalette
-import com.rakshith.mypersonalos.widget.GroveWidgets
+import com.rakshith.mypersonalos.widget.AranyaWidgets
 import java.time.LocalDate
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
@@ -131,7 +132,7 @@ class MainActivity : ComponentActivity() {
         preferences = AppPreferences(this)
         requestedRoute = intent.getStringExtra(EXTRA_NAVIGATION_ROUTE)
         PlaybackManager.initialize(applicationContext)
-        GroveWidgets.start(applicationContext)
+        AranyaWidgets.start(applicationContext)
         enableEdgeToEdge()
         setContent {
             var themeMode by remember { mutableStateOf(preferences.themeMode) }
@@ -172,7 +173,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            GroveTheme(darkTheme = darkTheme) {
+            AranyaTheme(darkTheme = darkTheme) {
                 val moneyViewModel: MoneyViewModel = viewModel()
                 val taskViewModel: TaskViewModel = viewModel()
                 val healthViewModel: HealthViewModel = viewModel()
@@ -435,7 +436,7 @@ class MainActivity : ComponentActivity() {
                                         themeMode = preferences.themeMode
                                         balanceHidden = preferences.balanceHidden
                                         healthViewModel.reloadTargets()
-                                        GroveWidgets.refreshAll(this@MainActivity)
+                                        AranyaWidgets.refreshAll(this@MainActivity)
                                     }
                                 )
                             }
@@ -482,7 +483,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        GroveWidgets.refreshAll(this)
+        AranyaWidgets.refreshAll(this)
     }
 
     companion object {
@@ -511,7 +512,7 @@ private fun HomeOrb(
     val containerColor = if (darkChrome) Color(0xFF1E1F20) else MaterialTheme.colorScheme.surface
     val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
     val contentColor = if (darkChrome) Color(0xFFF1F3F4) else MaterialTheme.colorScheme.onSurface
-    val homeAccent = orbRoomAccent(Room.HALLWAY, darkChrome)
+    val homeAccent = roomPalette(Room.HALLWAY, darkChrome || LocalAppDarkTheme.current).accent
     val collapsedInteraction = if (expanded) {
         Modifier
     } else {
@@ -673,7 +674,7 @@ private fun OrbRoomCell(
     width: Dp = 42.dp
 ) {
     val active = room == currentRoom
-    val accent = orbRoomAccent(room, darkChrome)
+    val accent = roomPalette(room, darkChrome || LocalAppDarkTheme.current).accent
     val inactiveTint = if (darkChrome) Color(0xB39AA0A6) else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = modifier
@@ -737,19 +738,3 @@ private fun OrbCloseCell(
         )
     }
 }
-
-@Composable
-private fun orbRoomAccent(room: Room, darkChrome: Boolean): Color =
-    if (darkChrome) {
-        when (room) {
-            Room.HALLWAY -> Color(0xFF8AB4F8)
-            Room.MONEY -> Color(0xFFA8C7FA)
-            Room.LIBRARY -> Color(0xFFD7AEFB)
-            Room.NOOK -> Color(0xFFFF8AB3)
-            Room.STUDIO -> Color(0xFFFFB547)
-            Room.ARENA -> Color(0xFFFF6B5A)
-            Room.WORKSHOP -> Color(0xFFBDC1C6)
-        }
-    } else {
-        roomPalette(room).accent
-    }

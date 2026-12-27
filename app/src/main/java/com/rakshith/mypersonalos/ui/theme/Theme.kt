@@ -102,7 +102,7 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun GroveTheme(
+fun AranyaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {

@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Grove"
+rootProject.name = "Aranya"
 include(":app")

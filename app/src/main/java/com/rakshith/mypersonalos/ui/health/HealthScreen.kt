@@ -2,7 +2,10 @@ package com.rakshith.mypersonalos.ui.health
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -96,6 +99,7 @@ import com.rakshith.mypersonalos.ui.gym.ForgeGymEntryRow
 import com.rakshith.mypersonalos.ui.gym.ForgeGymStreakCard
 import com.rakshith.mypersonalos.ui.gym.ForgeGymWeekCard
 import com.rakshith.mypersonalos.ui.gym.ForgeTodaySessionCard
+import com.rakshith.mypersonalos.ui.theme.rememberReducedMotion
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -113,6 +117,7 @@ fun HealthScreen(
     val section = runCatching { HealthSection.valueOf(sectionName) }
         .getOrDefault(HealthSection.WORKOUT)
     var showTargets by remember { mutableStateOf(false) }
+    val reducedMotion = rememberReducedMotion()
     var pendingPlanRequest by remember { mutableIntStateOf(0) }
 
     BackHandler(enabled = section != HealthSection.WORKOUT) {
@@ -141,8 +146,14 @@ fun HealthScreen(
             }
     ) {
         Column(Modifier.fillMaxSize()) {
-            when (section) {
-                HealthSection.WORKOUT -> {
+            Crossfade(
+                targetState = section,
+                modifier = Modifier.fillMaxSize(),
+                animationSpec = if (reducedMotion) snap() else tween(180),
+                label = "healthSection"
+            ) { currentSection ->
+                when (currentSection) {
+                    HealthSection.WORKOUT -> {
                     ForgeTopBar(
                         eyebrow = "The Studio · Gym",
                         title = "The Forge",
@@ -185,6 +196,7 @@ fun HealthScreen(
                         onAction = { showTargets = true }
                     )
                     DietTab(viewModel)
+                }
                 }
             }
         }

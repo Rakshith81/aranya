@@ -24,7 +24,7 @@ object Forge {
     val Text = Color(0xFFF5F1EA)
     val Title = Color(0xFFF7F3EC)
     val Muted = Color(0xFFA2A9B2)
-    val Dim = Color(0xFF7D8590)
+    val Dim = Color(0xFF9AA0A6)
 
     val Amber = Color(0xFFFFB547)
     val AmberHot = Color(0xFFFF8A3D)
@@ -47,7 +47,7 @@ object Forge {
     val OnCardStrong = Color(0xE0F4F1EC)
     val OnCardMeta = Color(0xA6F4F1EC)
     val OnCardSoft = Color(0x8CF4F1EC)
-    val OnCardFaint = Color(0x73F4F1EC)
+    val OnCardFaint = Color(0xA6F4F1EC)
     val OnCardDone = Color(0x8FF4F1EC)
     val OnCardDoneLine = Color(0x6BF4F1EC)
     val OnCardPlaceholder = Color(0x57F4F1EC)

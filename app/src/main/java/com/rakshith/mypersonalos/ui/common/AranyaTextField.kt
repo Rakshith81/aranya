@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
  * supporting-text slot everywhere, so forms read as one structure.
  */
 @Composable
-fun GroveTextField(
+fun AranyaTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String?,

@@ -134,10 +134,11 @@ data class RoomPalette(
 )
 
 @Composable
-fun roomPalette(room: Room): RoomPalette {
-    val dark = LocalAppDarkTheme.current
-    return if (dark) darkRoomPalette(room) else lightRoomPalette(room)
-}
+fun roomPalette(room: Room): RoomPalette = roomPalette(room, LocalAppDarkTheme.current)
+
+/** Explicit light/dark override for chrome that stays dark regardless of app theme. */
+fun roomPalette(room: Room, forceDark: Boolean): RoomPalette =
+    if (forceDark) darkRoomPalette(room) else lightRoomPalette(room)
 
 private fun lightRoomPalette(room: Room): RoomPalette = when (room) {
     Room.HALLWAY -> RoomPalette(

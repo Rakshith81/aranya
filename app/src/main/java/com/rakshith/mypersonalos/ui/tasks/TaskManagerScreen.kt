@@ -5,7 +5,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -102,7 +104,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.rakshith.mypersonalos.R
-import com.rakshith.mypersonalos.ui.common.GroveTextField
+import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.common.TagPill
 import com.rakshith.mypersonalos.ui.common.epochToUtcDateMillis
 import com.rakshith.mypersonalos.ui.common.formatTime
@@ -122,6 +124,7 @@ import com.rakshith.mypersonalos.ui.theme.RoomTopBarTitle
 import com.rakshith.mypersonalos.ui.theme.expenseColor
 import com.rakshith.mypersonalos.ui.theme.glyphToneColor
 import com.rakshith.mypersonalos.ui.theme.incomeColor
+import com.rakshith.mypersonalos.ui.theme.rememberReducedMotion
 import com.rakshith.mypersonalos.ui.theme.roomPalette
 import com.rakshith.mypersonalos.ui.theme.roomSettle
 import com.rakshith.mypersonalos.ui.theme.warningColor
@@ -250,6 +253,7 @@ fun TaskManagerScreen(
     LaunchedEffect(viewModel.tasks.size) { viewModel.scheduleAllReminders() }
 
     val library = roomPalette(Room.LIBRARY)
+    val reducedMotion = rememberReducedMotion()
     val fabLift by animateDpAsState(
         targetValue = if (homeOrbExpanded) 60.dp else 0.dp,
         animationSpec = tween(durationMillis = 280),
@@ -309,8 +313,14 @@ fun TaskManagerScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            when (section) {
-                TaskSection.TODAY -> TodoPage(
+            Crossfade(
+                targetState = section,
+                modifier = Modifier.fillMaxSize(),
+                animationSpec = if (reducedMotion) snap() else tween(180),
+                label = "tasksSection"
+            ) { currentSection ->
+                when (currentSection) {
+                    TaskSection.TODAY -> TodoPage(
                     viewModel = viewModel,
                     selectedDate = selectedDate,
                     dayTasks = dayTasks,
@@ -357,6 +367,7 @@ fun TaskManagerScreen(
                     onDelete = { noteToDelete = it },
                     onAdd = { editingNote = null; showAddNote = true }
                 )
+                }
             }
         }
     }
@@ -642,7 +653,7 @@ private fun TodoPage(
             }
         }
         item {
-            GroveTextField(
+            AranyaTextField(
                 value = query,
                 onValueChange = { query = it },
                 label = "Search",
@@ -1009,7 +1020,7 @@ private fun NotesPage(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            GroveTextField(
+            AranyaTextField(
                 value = query,
                 onValueChange = { query = it },
                 label = "Search",
@@ -1563,7 +1574,7 @@ private fun AddSingleFieldDialog(title: String, fieldLabel: String, onDismiss: (
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            GroveTextField(
+            AranyaTextField(
                 value = value,
                 onValueChange = { value = it },
                 label = fieldLabel,
@@ -1590,13 +1601,13 @@ private fun AddNoteDialog(initialNote: TaskNote? = null, onDismiss: () -> Unit, 
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                GroveTextField(
+                AranyaTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = "Title",
                     singleLine = true
                 )
-                GroveTextField(
+                AranyaTextField(
                     value = body,
                     onValueChange = { body = it },
                     label = "Note",
@@ -1694,13 +1705,13 @@ private fun AddTaskDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                GroveTextField(
+                AranyaTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = "What needs doing?",
                     singleLine = true
                 )
-                GroveTextField(
+                AranyaTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = "Notes (optional)",
@@ -1728,7 +1739,7 @@ private fun AddTaskDialog(
                         )
                     }
                 }
-                GroveTextField(
+                AranyaTextField(
                     value = time,
                     onValueChange = { time = it },
                     label = "Time (HH:mm, optional)",
@@ -1776,7 +1787,7 @@ private fun AddTaskDialog(
 
                 if (repeatKind != RepeatKind.NONE) {
                     if (intervalUnit != null) {
-                        GroveTextField(
+                        AranyaTextField(
                             value = repeatInterval,
                             onValueChange = { raw ->
                                 repeatInterval = raw.filter { it.isDigit() }.take(2)
