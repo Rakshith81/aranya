@@ -47,7 +47,7 @@ object Forge {
     val OnCardStrong = Color(0xE0F4F1EC)
     val OnCardMeta = Color(0xA6F4F1EC)
     val OnCardSoft = Color(0x8CF4F1EC)
-    val OnCardFaint = Color(0xA6F4F1EC)
+    val OnCardFaint = Color(0xB3F4F1EC)
     val OnCardDone = Color(0x8FF4F1EC)
     val OnCardDoneLine = Color(0x6BF4F1EC)
     val OnCardPlaceholder = Color(0x57F4F1EC)

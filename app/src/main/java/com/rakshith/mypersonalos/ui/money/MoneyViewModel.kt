@@ -189,6 +189,22 @@ class MoneyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun restoreTransaction(transaction: Transaction) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.saveTransaction(
+                MoneyTransactionEntity(
+                    id = transaction.id,
+                    title = transaction.title,
+                    amountPaise = transaction.amountPaise,
+                    category = transaction.category,
+                    isIncome = transaction.isIncome,
+                    occurredAtMillis = transaction.dateMillis,
+                    note = transaction.note
+                )
+            )
+        }
+    }
+
     fun addInvestment(
         name: String,
         category: String,

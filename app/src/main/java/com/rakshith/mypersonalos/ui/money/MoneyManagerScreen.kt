@@ -6,6 +6,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -60,6 +63,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,6 +78,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,6 +87,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -118,6 +127,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 enum class MoneyQuickAdd { EXPENSE, INCOME }
 
@@ -153,14 +163,30 @@ fun MoneyManagerScreen(
     var showInvestmentDialog by remember { mutableStateOf(false) }
     var showBudgetDialog by remember { mutableStateOf(false) }
     var budgetCategory by remember { mutableStateOf<String?>(null) }
-    var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
     var investmentToDelete by remember { mutableStateOf<InvestmentContribution?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     fun openNewEntry(income: Boolean) {
         entryIncome = income
         editingTransaction = null
         initialDateMillis = System.currentTimeMillis()
         showEntryDialog = true
+    }
+
+    fun deleteTransactionWithUndo(transaction: Transaction) {
+        viewModel.deleteTransaction(transaction.id)
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = "Deleted · ${transaction.title}",
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.restoreTransaction(transaction)
+            }
+        }
     }
 
     LaunchedEffect(quickAdd) {
@@ -210,6 +236,7 @@ fun MoneyManagerScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             when (section) {
                 MoneySection.OVERVIEW, MoneySection.ACTIVITY -> ExtendedFloatingActionButton(
@@ -242,6 +269,10 @@ fun MoneyManagerScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             MonthSwitcher(viewModel)
+            MoneySectionTabs(
+                selected = section,
+                onSelect = ::openSection
+            )
             Crossfade(
                 targetState = section,
                 modifier = Modifier.fillMaxSize(),
@@ -258,12 +289,12 @@ fun MoneyManagerScreen(
                     onSeeInsights = { openSection(MoneySection.INSIGHTS) },
                     onSeeInvestments = { openSection(MoneySection.INVEST) },
                     onEdit = { editingTransaction = it },
-                    onDelete = { transactionToDelete = it }
+                    onDelete = { deleteTransactionWithUndo(it) }
                 )
                 MoneySection.ACTIVITY -> MoneyActivity(
                     viewModel = viewModel,
                     onEdit = { editingTransaction = it },
-                    onDelete = { transactionToDelete = it },
+                    onDelete = { deleteTransactionWithUndo(it) },
                     onAddExpense = { openNewEntry(false) },
                     onAddIncome = { openNewEntry(true) }
                 )
@@ -275,7 +306,7 @@ fun MoneyManagerScreen(
                 MoneySection.INSIGHTS -> MoneyInsights(
                     viewModel = viewModel,
                     onEdit = { editingTransaction = it },
-                    onDelete = { transactionToDelete = it }
+                    onDelete = { deleteTransactionWithUndo(it) }
                 )
                     MoneySection.INVEST -> MoneyInvestments(
                         viewModel = viewModel,
@@ -303,6 +334,9 @@ fun MoneyManagerScreen(
                 }
                 showEntryDialog = false
                 editingTransaction = null
+            },
+            onSaveAndAnother = { title, amount, category, income, dateMillis, note ->
+                viewModel.addTransaction(title, amount, category, income, dateMillis, note)
             }
         )
     }
@@ -331,18 +365,6 @@ fun MoneyManagerScreen(
                 if (category == null) viewModel.setMonthlyBudget(amount)
                 else viewModel.setCategoryBudget(category, amount)
                 showBudgetDialog = false
-            }
-        )
-    }
-
-    transactionToDelete?.let { transaction ->
-        ConfirmDeleteDialog(
-            title = "Delete this entry?",
-            message = "${transaction.title} · ${formatMoney(transaction.amountPaise, showPaise = true)}",
-            onDismiss = { transactionToDelete = null },
-            onConfirm = {
-                viewModel.deleteTransaction(transaction.id)
-                transactionToDelete = null
             }
         )
     }
@@ -395,6 +417,57 @@ private fun MonthSwitcher(viewModel: MoneyViewModel) {
                     else MaterialTheme.colorScheme.onSurface
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MoneySectionTabs(
+    selected: MoneySection,
+    onSelect: (MoneySection) -> Unit
+) {
+    val money = roomPalette(Room.MONEY)
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MoneySection.entries.forEach { item ->
+                    val isSelected = item == selected
+                    Column(
+                        modifier = Modifier
+                            .selectable(
+                                selected = isSelected,
+                                onClick = { onSelect(item) },
+                                role = Role.Tab
+                            )
+                            .padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            item.label,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isSelected) money.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        Box(
+                            Modifier
+                                .height(2.dp)
+                                .fillMaxWidth()
+                                .background(if (isSelected) money.accent else Color.Transparent)
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+            )
         }
     }
 }

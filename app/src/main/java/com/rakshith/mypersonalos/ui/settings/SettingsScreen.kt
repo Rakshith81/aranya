@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.rakshith.mypersonalos.AppPreferences
 import com.rakshith.mypersonalos.ThemeMode
 import com.rakshith.mypersonalos.backup.AranyaBackup
 import com.rakshith.mypersonalos.ui.common.AranyaTextField
@@ -87,7 +88,9 @@ import com.rakshith.mypersonalos.ui.theme.RoomSectionHeader
 import com.rakshith.mypersonalos.ui.theme.RoomTopBarTitle
 import com.rakshith.mypersonalos.ui.theme.roomPalette
 import com.rakshith.mypersonalos.ui.theme.roomSettle
+import java.text.DateFormat
 import java.time.LocalDate
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -116,9 +119,11 @@ fun SettingsScreen(
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull().orEmpty().ifBlank { "1.3.0" }
     }
+    val preferences = remember(context) { AppPreferences(context) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     var backupStatus by remember { mutableStateOf<String?>(null) }
     var backupFailed by remember { mutableStateOf(false) }
+    var lastBackupAtMillis by remember { mutableStateOf(preferences.lastBackupAtMillis) }
     val workshop = roomPalette(Room.WORKSHOP)
     val listState = rememberLazyListState()
 
@@ -137,6 +142,8 @@ fun SettingsScreen(
                     } ?: error("Could not write the selected file.")
                 }
             }.onSuccess {
+                preferences.lastBackupAtMillis = System.currentTimeMillis()
+                lastBackupAtMillis = preferences.lastBackupAtMillis
                 backupStatus = "Backup saved. Keep the file somewhere private."
             }.onFailure { error ->
                 backupFailed = true
@@ -261,6 +268,7 @@ fun SettingsScreen(
                 BackupCard(
                     status = backupStatus,
                     failed = backupFailed,
+                    lastBackupAtMillis = lastBackupAtMillis,
                     onExport = {
                         exportLauncher.launch("aranya-backup-${LocalDate.now()}.json")
                     },
@@ -577,10 +585,13 @@ private fun DataStat(icon: ImageVector, count: Int, label: String, modifier: Mod
 private fun BackupCard(
     status: String?,
     failed: Boolean,
+    lastBackupAtMillis: Long,
     onExport: () -> Unit,
     onRestore: () -> Unit
 ) {
     val workshop = roomPalette(Room.WORKSHOP)
+    val backupDue = lastBackupAtMillis <= 0L ||
+        System.currentTimeMillis() - lastBackupAtMillis > 14L * 24 * 60 * 60 * 1000
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, workshop.line.copy(alpha = 0.75f))
@@ -607,6 +618,33 @@ private fun BackupCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "Last backup: " + if (lastBackupAtMillis <= 0L) "Never"
+                    else formatBackupTime(lastBackupAtMillis),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (backupDue) {
+                    Surface(
+                        shape = CircleShape,
+                        color = workshop.soft
+                    ) {
+                        Text(
+                            "Due",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = workshop.accent,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -639,6 +677,9 @@ private fun BackupCard(
         }
     }
 }
+
+private fun formatBackupTime(millis: Long): String =
+    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(millis))
 
 @Composable
 private fun SettingsCard(icon: ImageVector, title: String, body: String) {

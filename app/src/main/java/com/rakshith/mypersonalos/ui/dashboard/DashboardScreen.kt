@@ -40,6 +40,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -53,7 +54,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -164,23 +167,18 @@ fun DashboardScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 QuickAddChip(
-                    icon = Icons.Default.ArrowUpward,
-                    label = "Expense",
-                    tint = expenseColor(),
+                    label = "+ Expense",
                     onClick = onAddExpense,
+                    primary = true,
                     modifier = Modifier.weight(1f)
                 )
                 QuickAddChip(
-                    icon = Icons.Default.ArrowDownward,
-                    label = "Income",
-                    tint = incomeColor(),
+                    label = "+ Income",
                     onClick = onAddIncome,
                     modifier = Modifier.weight(1f)
                 )
                 QuickAddChip(
-                    icon = Icons.Default.Add,
-                    label = "Task",
-                    tint = roomPalette(Room.LIBRARY).accent,
+                    label = "+ Task",
                     onClick = onAddTask,
                     modifier = Modifier.weight(1f)
                 )
@@ -500,6 +498,7 @@ private fun BalanceHero(
                 color = heroInk,
                 fontWeight = FontWeight.Bold
             )
+            HorizontalDivider(thickness = 1.dp, color = heroLine)
             Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 HeroValue(
                     label = "Income",
@@ -596,8 +595,8 @@ private fun ReadListenCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = nook.soft,
-        border = BorderStroke(1.dp, nook.accent.copy(alpha = 0.22f))
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             Modifier.padding(18.dp),
@@ -609,7 +608,7 @@ private fun ReadListenCard(
                     Text(
                         "READ & LISTEN · TODAY'S BRIEF",
                         style = MaterialTheme.typography.labelSmall,
-                        color = nook.accent,
+                        color = nook.accent.copy(alpha = 0.88f),
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -619,7 +618,7 @@ private fun ReadListenCard(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
-                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = nook.accent)
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 storyTitle ?: "Open your calm daily edition of English news and podcasts.",
@@ -638,7 +637,7 @@ private fun ReadListenCard(
                         Icons.Default.Headphones,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = nook.accent
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         podcastTitle,
@@ -655,31 +654,30 @@ private fun ReadListenCard(
 
 @Composable
 private fun QuickAddChip(
-    icon: ImageVector,
     label: String,
-    tint: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    primary: Boolean = false
 ) {
+    val container = if (primary) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface
+    val content = if (primary) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        color = container,
+        border = if (primary) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(5.dp))
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = content,
                 maxLines = 1
             )
         }
@@ -689,6 +687,7 @@ private fun QuickAddChip(
 @Composable
 private fun DashboardTaskRow(task: Task, onToggle: () -> Unit) {
     val library = roomPalette(Room.LIBRARY)
+    val haptics = LocalHapticFeedback.current
     val priorityTint = when (task.priority) {
         Priority.HIGH -> glyphToneColor(GlyphTone.CLAY)
         Priority.MEDIUM -> glyphToneColor(GlyphTone.BRASS)
@@ -708,7 +707,10 @@ private fun DashboardTaskRow(task: Task, onToggle: () -> Unit) {
         )
         Checkbox(
             checked = task.isCompleted,
-            onCheckedChange = { onToggle() },
+            onCheckedChange = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onToggle()
+            },
             colors = CheckboxDefaults.colors(checkedColor = library.accent)
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

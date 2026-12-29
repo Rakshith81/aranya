@@ -11,15 +11,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -36,12 +40,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,12 +55,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rakshith.mypersonalos.AppPreferences
 import com.rakshith.mypersonalos.ui.common.AranyaTextField
 import com.rakshith.mypersonalos.ui.common.epochToLocalDate
 import com.rakshith.mypersonalos.ui.common.epochToUtcDateMillis
@@ -67,21 +81,16 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private val keypadRows = listOf(
-    listOf("1", "2", "3"),
-    listOf("4", "5", "6"),
-    listOf("7", "8", "9"),
-    listOf(".", "0", AMOUNT_BACKSPACE)
-)
+import kotlinx.coroutines.delay
 
 /**
  * Fast, low-effort money entry.
  *
- * The amount keypad is always visible, the category is pre-selected from the
- * user's recent and frequent choices (or guessed from the description), the
- * date defaults to Today, and the title falls back to the category name.
- * Description, note and date are optional extras behind small pills.
+ * The amount field is auto-focused with the system decimal keyboard, the
+ * category is pre-selected from the user's last choice or recent and frequent
+ * picks (or guessed from the description), the date defaults to Today, and the
+ * title falls back to the category name. Description, note and date are
+ * optional extras behind small pills.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,11 +100,24 @@ fun QuickAddTransactionSheet(
     initialDateMillis: Long = System.currentTimeMillis(),
     categorySuggestions: (Boolean) -> List<String>,
     onDismiss: () -> Unit,
-    onSave: (title: String, amount: Double, category: String, isIncome: Boolean, dateMillis: Long, note: String) -> Unit
+    onSave: (title: String, amount: Double, category: String, isIncome: Boolean, dateMillis: Long, note: String) -> Unit,
+    onSaveAndAnother: ((
+        title: String,
+        amount: Double,
+        category: String,
+        isIncome: Boolean,
+        dateMillis: Long,
+        note: String
+    ) -> Unit)? = null
 ) {
     val editing = initialTransaction != null
     val accent = MaterialTheme.colorScheme.primary
     val onAccent = MaterialTheme.colorScheme.onPrimary
+    val context = LocalContext.current
+    val preferences = remember(context) { AppPreferences(context) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val amountFocusRequester = remember { FocusRequester() }
+    var focusGeneration by remember { mutableStateOf(0) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var income by remember(initialTransaction?.id) {
@@ -103,6 +125,7 @@ fun QuickAddTransactionSheet(
     }
     var category by remember(initialTransaction?.id) {
         val starting = initialTransaction?.category?.takeIf { it.isNotBlank() }
+            ?: preferences.lastCategory(income)
             ?: categorySuggestions(income).firstOrNull { it != "Other" }
             ?: "Other"
         mutableStateOf(starting)
@@ -121,6 +144,12 @@ fun QuickAddTransactionSheet(
     var showDatePicker by remember { mutableStateOf(false) }
     var showDetails by remember { mutableStateOf(false) }
     var showMoreCategories by remember { mutableStateOf(false) }
+
+    LaunchedEffect(focusGeneration) {
+        delay(if (focusGeneration == 0) 280 else 60)
+        runCatching { amountFocusRequester.requestFocus() }
+        keyboardController?.show()
+    }
 
     val allOptions = (listOf(category) + categorySuggestions(income) + categoryDefaults(income))
         .map { it.trim() }
@@ -146,10 +175,33 @@ fun QuickAddTransactionSheet(
     fun switchIncome(next: Boolean) {
         if (next == income) return
         income = next
-        category = categorySuggestions(next).firstOrNull { it != "Other" } ?: "Other"
-        categoryTouched = false
+        category = preferences.lastCategory(next)
+            ?: categorySuggestions(next).firstOrNull { it != "Other" }
+            ?: "Other"
+        categoryTouched = preferences.lastCategory(next) != null
         guessCategory(title, next)?.let { category = it }
         showMoreCategories = false
+    }
+
+    fun saveEntry(addAnother: Boolean) {
+        val parsed = amount.toDoubleOrNull()
+        if (parsed == null || parsed <= 0.0) return
+        val finalCategory = category.trim().ifBlank { "Other" }
+        val finalTitle = title.trim().ifBlank { finalCategory }
+        val dateMillis = localDateToEpochMillis(date)
+        val cleanNote = note.trim()
+        preferences.rememberCategory(income, finalCategory)
+        if (addAnother && onSaveAndAnother != null) {
+            onSaveAndAnother(finalTitle, parsed, finalCategory, income, dateMillis, cleanNote)
+            amount = ""
+            title = ""
+            note = ""
+            category = finalCategory
+            categoryTouched = true
+            focusGeneration += 1
+        } else {
+            onSave(finalTitle, parsed, finalCategory, income, dateMillis, cleanNote)
+        }
     }
 
     ModalBottomSheet(
@@ -170,6 +222,7 @@ fun QuickAddTransactionSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 14.dp)
@@ -227,17 +280,44 @@ fun QuickAddTransactionSheet(
                         else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
                     )
                     Spacer(Modifier.width(5.dp))
-                    Text(
-                        formattedAmount,
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 42.sp,
-                        lineHeight = 46.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (valid) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                    BasicTextField(
+                        value = amount,
+                        onValueChange = { amount = sanitizeAmountInput(it) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(amountFocusRequester),
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.headlineLarge.copy(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 42.sp,
+                            lineHeight = 46.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (valid) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { if (valid) saveEntry(addAnother = false) }
+                        ),
+                        cursorBrush = SolidColor(accent),
+                        decorationBox = { innerTextField ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (amount.isEmpty()) {
+                                    Text(
+                                        "0",
+                                        fontFamily = FontFamily.Serif,
+                                        fontSize = 42.sp,
+                                        lineHeight = 46.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        }
                     )
                     Text(
                         if (income) "INCOME" else "EXPENSE",
@@ -312,44 +392,10 @@ fun QuickAddTransactionSheet(
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            // Custom numeric keypad keeps the system keyboard away and the flow quick.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                keypadRows.forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        row.forEach { key ->
-                            KeypadKey(
-                                key = key,
-                                onClick = { amount = applyAmountKey(amount, key) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
 
             Button(
-                onClick = {
-                    val parsed = amount.toDoubleOrNull()
-                    if (parsed != null && parsed > 0.0) {
-                        val finalCategory = category.trim().ifBlank { "Other" }
-                        val finalTitle = title.trim().ifBlank { finalCategory }
-                        onSave(
-                            finalTitle,
-                            parsed,
-                            finalCategory,
-                            income,
-                            localDateToEpochMillis(date),
-                            note.trim()
-                        )
-                    }
-                },
+                onClick = { saveEntry(addAnother = false) },
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(18.dp),
@@ -377,6 +423,32 @@ fun QuickAddTransactionSheet(
                         "· ₹$formattedAmount",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            if (!editing && onSaveAndAnother != null) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { saveEntry(addAnother = true) },
+                    enabled = valid,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (valid) accent.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = accent,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "Save & add another",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -606,39 +678,6 @@ private fun MetaPill(
 }
 
 @Composable
-private fun KeypadKey(
-    key: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (key == AMOUNT_BACKSPACE) {
-                Icon(
-                    Icons.AutoMirrored.Filled.Backspace,
-                    contentDescription = "Delete last digit",
-                    modifier = Modifier.size(21.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(
-                    key,
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun EntryDetailsDialog(
     initialTitle: String,
     initialNote: String,
@@ -684,3 +723,15 @@ private fun EntryDetailsDialog(
 
 private fun amountText(paise: Long): String =
     BigDecimal.valueOf(paise, 2).stripTrailingZeros().toPlainString()
+
+/** Accepts typed digits and one decimal point, reusing the keypad's amount rules. */
+private fun sanitizeAmountInput(raw: String): String {
+    var result = ""
+    raw.forEach { ch ->
+        when {
+            ch.isDigit() -> result = applyAmountKey(result, ch.toString())
+            ch == '.' -> result = applyAmountKey(result, ".")
+        }
+    }
+    return result
+}

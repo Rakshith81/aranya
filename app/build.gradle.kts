@@ -24,8 +24,8 @@ android {
         applicationId = "com.rakshith.mypersonalos"
         minSdk = 26
         targetSdk = 37
-        versionCode = 21
-        versionName = "2.10.1"
+        versionCode = 22
+        versionName = "2.11.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

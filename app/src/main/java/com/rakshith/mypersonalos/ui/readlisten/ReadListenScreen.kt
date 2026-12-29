@@ -69,6 +69,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -135,11 +138,13 @@ fun ReadListenScreen(
     var topicFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     var refreshMessage by remember { mutableStateOf<String?>(null) }
+    var lastFetchedAt by remember { mutableStateOf<Long?>(null) }
     var showSources by remember { mutableStateOf(false) }
     var showTopics by remember { mutableStateOf(false) }
     val playback by PlaybackManager.state.collectAsState()
     val nook = roomPalette(Room.NOOK)
     val listState = rememberLazyListState()
+    val pullState = rememberPullToRefreshState()
 
     val filter = runCatching { ReadingFilter.valueOf(filterName) }.getOrDefault(ReadingFilter.FOR_YOU)
     val dailyBrief = remember(items, followedTopics) {
@@ -185,6 +190,7 @@ fun ReadListenScreen(
             }.onFailure { error ->
                 refreshMessage = error.message ?: "Couldn't refresh feeds."
             }
+            lastFetchedAt = repository.lastFetchedAtMillis()
             refreshing = false
             ReadingWidgetProvider.updateAll(context)
         }
@@ -193,6 +199,7 @@ fun ReadListenScreen(
     LaunchedEffect(Unit) {
         repository.ensureSeeded()
         val last = repository.lastFetchedAtMillis()
+        lastFetchedAt = last
         if (last == null || System.currentTimeMillis() - last > STALE_AFTER_MILLIS) {
             refresh()
         }
@@ -270,11 +277,26 @@ fun ReadListenScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
-            state = listState,
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = { refresh() },
+            state = pullState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = refreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    color = nook.accent
+                )
+            }
+        ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -304,6 +326,11 @@ fun ReadListenScreen(
                                 "Fetched from your sources and ranked on this phone.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                updatedAgoLabel(lastFetchedAt),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                             )
                         }
                         RoomGlyphBadge(
@@ -596,6 +623,7 @@ fun ReadListenScreen(
                 }
             }
         }
+        }
     }
 
     if (showSources) {
@@ -619,6 +647,7 @@ fun ReadListenScreen(
                         .onSuccess { source ->
                             refreshMessage = "Added ${source.title}."
                             repository.refreshSource(source.id)
+                            lastFetchedAt = repository.lastFetchedAtMillis()
                             showSources = false
                         }
                         .onFailure { error ->
@@ -1278,6 +1307,18 @@ private fun TopicsDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
+}
+
+private fun updatedAgoLabel(lastFetchedAtMillis: Long?): String {
+    if (lastFetchedAtMillis == null || lastFetchedAtMillis <= 0L) return "Not updated yet"
+    val age = Duration.ofMillis((System.currentTimeMillis() - lastFetchedAtMillis).coerceAtLeast(0L))
+    val minutes = age.toMinutes()
+    return when {
+        minutes < 1 -> "Updated just now"
+        minutes < 60 -> "Updated ${minutes}m ago"
+        age.toHours() < 24 -> "Updated ${age.toHours()}h ago"
+        else -> "Updated ${age.toDays()}d ago"
+    }
 }
 
 private fun relativeTime(publishedAtMillis: Long): String {

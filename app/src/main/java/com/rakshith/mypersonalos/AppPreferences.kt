@@ -56,6 +56,29 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_ARENA_F1_SOUND, true)
         set(value) = prefs.edit().putBoolean(KEY_ARENA_F1_SOUND, value).apply()
 
+    /** Last category saved for each entry type so quick-add starts there. */
+    var lastExpenseCategory: String
+        get() = prefs.getString(KEY_LAST_EXPENSE_CATEGORY, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_LAST_EXPENSE_CATEGORY, value.trim()).apply()
+
+    var lastIncomeCategory: String
+        get() = prefs.getString(KEY_LAST_INCOME_CATEGORY, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_LAST_INCOME_CATEGORY, value.trim()).apply()
+
+    fun lastCategory(isIncome: Boolean): String? =
+        (if (isIncome) lastIncomeCategory else lastExpenseCategory).takeIf { it.isNotBlank() }
+
+    fun rememberCategory(isIncome: Boolean, category: String) {
+        val clean = category.trim()
+        if (clean.isBlank()) return
+        if (isIncome) lastIncomeCategory = clean else lastExpenseCategory = clean
+    }
+
+    /** Timestamp of the last successful backup export; 0 means never backed up. */
+    var lastBackupAtMillis: Long
+        get() = prefs.getLong(KEY_LAST_BACKUP_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_BACKUP_AT, value).apply()
+
     private companion object {
         const val FILE = "mypersonalos_preferences"
         const val KEY_THEME = "theme_mode"
@@ -66,5 +89,8 @@ class AppPreferences(context: Context) {
         const val KEY_READING_TOPICS = "reading_topics"
         const val KEY_READING_SEEDED = "reading_seeded"
         const val KEY_ARENA_F1_SOUND = "arena_f1_sound_enabled"
+        const val KEY_LAST_EXPENSE_CATEGORY = "last_expense_category"
+        const val KEY_LAST_INCOME_CATEGORY = "last_income_category"
+        const val KEY_LAST_BACKUP_AT = "last_backup_at"
     }
 }

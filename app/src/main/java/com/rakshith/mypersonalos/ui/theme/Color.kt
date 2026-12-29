@@ -3,15 +3,13 @@ package com.rakshith.mypersonalos.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /*
- * Play Store Material - crisp white canvas, cool neutrals and Google blue.
- *
- * The palette keeps the 60-30-10 balance (clean neutral surfaces ~60%, cool
- * charcoal ink ~30%, Play blue accent ~10%) with zero green anywhere. Text
- * roles are chosen for WCAG AA contrast in both light and dark themes.
+ * Aranya tonal neutrals: a calm cool-grey canvas, white cards and one blue
+ * accent. Zero green anywhere. Text roles are chosen for WCAG AA contrast in
+ * both light and dark themes.
  */
 
-// Light neutrals - crisp white canvas, soft cool-grey containers, charcoal ink
-val CanvasLight = Color(0xFFFFFFFF)
+// Light neutrals - soft cool-grey canvas, crisp white surfaces, charcoal ink
+val CanvasLight = Color(0xFFF4F5F7)
 val SurfaceLight = Color(0xFFFFFFFF)
 val SurfaceMutedLight = Color(0xFFF1F3F4)
 val Ink = Color(0xFF1F1F1F)

@@ -60,6 +60,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -513,6 +515,7 @@ private fun HomeOrb(
     val borderColor = if (darkChrome) Color(0x33FFFFFF) else MaterialTheme.colorScheme.outlineVariant
     val contentColor = if (darkChrome) Color(0xFFF1F3F4) else MaterialTheme.colorScheme.onSurface
     val homeAccent = roomPalette(Room.HALLWAY, darkChrome || LocalAppDarkTheme.current).accent
+    val haptics = LocalHapticFeedback.current
     val collapsedInteraction = if (expanded) {
         Modifier
     } else {
@@ -520,8 +523,14 @@ private fun HomeOrb(
             onClickLabel = "Expand home menu",
             onLongClickLabel = "Go home",
             role = Role.Button,
-            onLongClick = { onSelectRoom(Room.HALLWAY) },
-            onClick = { onExpandedChange(true) }
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onSelectRoom(Room.HALLWAY)
+            },
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onExpandedChange(true)
+            }
         )
     }
     val orbModifier = modifier
@@ -595,7 +604,10 @@ private fun HomeOrb(
                                 .combinedClickable(
                                     onClickLabel = "Go home",
                                     role = Role.Button,
-                                    onClick = { onSelectRoom(Room.HALLWAY) }
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSelectRoom(Room.HALLWAY)
+                                    }
                                 )
                                 .semantics {
                                     contentDescription = if (homeActive) {
@@ -654,7 +666,10 @@ private fun HomeOrb(
                 )
                 OrbCloseCell(
                     darkChrome = darkChrome,
-                    onClick = { onExpandedChange(false) }
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onExpandedChange(false)
+                    }
                 )
             }
         }

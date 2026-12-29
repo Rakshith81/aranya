@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 
 val LocalAppDarkTheme = staticCompositionLocalOf { false }
@@ -132,20 +133,15 @@ fun warningColor(): Color = if (LocalAppDarkTheme.current) WarningInkDark else W
 @Composable
 fun skyColor(): Color = if (LocalAppDarkTheme.current) SkyInkDark else SkyInk
 
-/**
- * Soft hero card wash: crisp blue-tinted material in light, deep slate in dark.
- */
+/** Flat hero surface: crisp white card in light, graphite card in dark. */
 @Composable
-fun heroBrush(): Brush = Brush.linearGradient(
-    0f to if (LocalAppDarkTheme.current) HeroStartDark else HeroStartLight,
-    1f to if (LocalAppDarkTheme.current) HeroEndDark else HeroEndLight
-)
+fun heroBrush(): Brush = SolidColor(if (LocalAppDarkTheme.current) NightSurface else SurfaceLight)
 
 @Composable
 fun heroTextColor(): Color = if (LocalAppDarkTheme.current) NightText else Ink
 
 @Composable
-fun heroMutedColor(): Color = if (LocalAppDarkTheme.current) HeroMutedDark else HeroMutedLight
+fun heroMutedColor(): Color = if (LocalAppDarkTheme.current) NightMuted else InkSoft
 
 @Composable
-fun heroLineColor(): Color = if (LocalAppDarkTheme.current) HeroBorderDark else HeroBorderLight
+fun heroLineColor(): Color = if (LocalAppDarkTheme.current) NightLine else Line

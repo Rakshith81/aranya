@@ -75,6 +75,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -185,15 +189,31 @@ fun TaskManagerScreen(
     var pendingReminderTask by remember { mutableStateOf<TaskDraft?>(null) }
     var editingTask by remember { mutableStateOf<Task?>(null) }
     var editingNote by remember { mutableStateOf<TaskNote?>(null) }
-    var taskToDelete by remember { mutableStateOf<Task?>(null) }
     var habitToDelete by remember { mutableStateOf<Habit?>(null) }
     var noteToDelete by remember { mutableStateOf<TaskNote?>(null) }
     var reminderPermissionMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     fun openTaskEditor(task: Task?) {
         editingTask = task
         showAddDialog = true
+    }
+
+    fun deleteTaskWithUndo(task: Task) {
+        viewModel.deleteTask(task)
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = "Deleted · ${task.title}",
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.restoreTask(task)
+            }
+        }
     }
 
     LaunchedEffect(openAddRequest) {
@@ -287,6 +307,7 @@ fun TaskManagerScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
@@ -330,7 +351,7 @@ fun TaskManagerScreen(
                     onFinishDay = { confirmFinishDay = true },
                     onToggle = { viewModel.toggleTaskCompletion(it) },
                     onEdit = { openTaskEditor(it) },
-                    onDelete = { taskToDelete = it },
+                    onDelete = { deleteTaskWithUndo(it) },
                     onAdd = { openTaskEditor(null) },
                     onOpenSection = { openSection(it) }
                 )
@@ -342,7 +363,7 @@ fun TaskManagerScreen(
                     onSelectDate = { date -> selectedDate = date; openSection(TaskSection.TODAY) },
                     onToggle = { viewModel.toggleTaskCompletion(it) },
                     onEdit = { openTaskEditor(it) },
-                    onDelete = { taskToDelete = it },
+                    onDelete = { deleteTaskWithUndo(it) },
                     onAdd = { openTaskEditor(null) }
                 )
                 TaskSection.REMINDERS -> RemindersPage(
@@ -350,7 +371,7 @@ fun TaskManagerScreen(
                     permissionMessage = reminderPermissionMessage,
                     onToggle = { viewModel.toggleTaskCompletion(it) },
                     onEdit = { openTaskEditor(it) },
-                    onDelete = { taskToDelete = it },
+                    onDelete = { deleteTaskWithUndo(it) },
                     onAdd = { openTaskEditor(null) }
                 )
                 TaskSection.HABITS -> HabitsPage(
@@ -433,44 +454,6 @@ fun TaskManagerScreen(
             },
             dismissButton = { TextButton(onClick = { confirmFinishDay = false }) { Text("Keep open") } }
         )
-    }
-
-    taskToDelete?.let { task ->
-        if (task.seriesId != null) {
-            AlertDialog(
-                onDismissRequest = { taskToDelete = null },
-                title = { Text("Delete repeating task?") },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(task.title)
-                        Text(
-                            "Choose whether this one date leaves the schedule or the whole series stops here.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedButton(
-                            onClick = { viewModel.deleteTask(task); taskToDelete = null },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("This task only") }
-                        OutlinedButton(
-                            onClick = { viewModel.deleteTask(task, futureOnly = true); taskToDelete = null },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("This and all future repeats") }
-                    }
-                },
-                confirmButton = { TextButton(onClick = { taskToDelete = null }) { Text("Cancel") } }
-            )
-        } else {
-            AlertDialog(
-                onDismissRequest = { taskToDelete = null },
-                title = { Text("Delete this task?") },
-                text = { Text(task.title) },
-                confirmButton = {
-                    TextButton(onClick = { viewModel.deleteTask(task); taskToDelete = null }) { Text("Delete") }
-                },
-                dismissButton = { TextButton(onClick = { taskToDelete = null }) { Text("Cancel") } }
-            )
-        }
     }
 
     habitToDelete?.let { habit ->

@@ -304,6 +304,17 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun restoreTask(task: Task) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val row = task.toEntity()
+            dao.save(row)
+            if (row.reminderEnabled && !row.isCompleted) {
+                TaskReminderScheduler.schedule(getApplication(), row)
+            }
+            TodayTasksWidgetProvider.updateAll(getApplication())
+        }
+    }
+
     fun addHabit(title: String) {
         if (title.isBlank()) return
         val habit = HabitEntity(java.util.UUID.randomUUID().toString(), title.trim(), System.currentTimeMillis())
