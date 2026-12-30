@@ -30,11 +30,18 @@ object AranyaWidgets {
             if (started) return
             started = true
             val app = context.applicationContext
-            val taskDao = TaskDatabase.get(app).taskDao()
+            val database = TaskDatabase.get(app)
+            val taskDao = database.taskDao()
+            val healthDao = database.healthDao()
             val readingDao = ReadingDatabase.get(app).readingDao()
 
             scope.launch {
                 taskDao.observeTasks().debounce(250).collect {
+                    TodayTasksWidgetProvider.updateAll(app)
+                }
+            }
+            scope.launch {
+                healthDao.observeExercises().debounce(250).collect {
                     TodayTasksWidgetProvider.updateAll(app)
                 }
             }

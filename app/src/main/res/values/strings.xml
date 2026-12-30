@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Aranya</string>
     <string name="widget_today_tasks_name">Aranya · Today</string>
-    <string name="widget_today_tasks_description">Today’s tasks with one-tap complete, quick add and overdue reminders</string>
+    <string name="widget_today_tasks_description">Today’s tasks plus a Daily Gym page with one-tap check-offs, quick add and overdue reminders</string>
     <string name="widget_monthly_money_name">Aranya · Money</string>
     <string name="widget_monthly_money_description">Private daily quick-add for expenses. No amounts are shown on the home screen</string>
     <string name="widget_reading_name">Aranya · Read &amp; Listen</string>

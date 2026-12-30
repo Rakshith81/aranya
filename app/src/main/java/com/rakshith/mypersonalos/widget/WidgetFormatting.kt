@@ -2,6 +2,7 @@ package com.rakshith.mypersonalos.widget
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 /** Pure formatting helpers shared by the home-screen widgets. */
@@ -21,4 +22,19 @@ object WidgetFormatting {
         }
         return if (totalToday > 0 && overdue > 0) "$base · $overdue overdue" else base
     }
+
+    /** Display names for the seven Forge workout phases, Monday..Sunday. */
+    fun workoutTitle(dayIndex: Int): String = when (dayIndex) {
+        1 -> "Push Day"
+        2 -> "Pull Day"
+        3 -> "Leg Day"
+        4 -> "Upper Body Day"
+        5 -> "Shoulders & Arms Day"
+        6 -> "Core & Conditioning Day"
+        7 -> "Rest Day"
+        else -> "Workout Day"
+    }
+
+    fun weekdayName(date: LocalDate = LocalDate.now(), locale: Locale = Locale.getDefault()): String =
+        date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
 }

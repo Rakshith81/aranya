@@ -40,4 +40,11 @@
     <color name="widget_nook_soft">#FF2E1F27</color>
     <color name="widget_nook_line">#FF4A2C39</color>
     <color name="widget_nook_clay">#FFF28B82</color>
+
+    <!-- Clear glass checklist widget accents (night) -->
+    <color name="widget_glass_stroke">#809AA0A6</color>
+    <color name="widget_glass_divider">#1FFFFFFF</color>
+    <color name="widget_glass_dot_inactive">#4D9AA0A6</color>
+    <color name="widget_glass_plus_fill">#268AB4F8</color>
+    <color name="widget_glass_plus_rim">#668AB4F8</color>
 </resources>
