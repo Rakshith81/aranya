@@ -7,11 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import com.rakshith.mypersonalos.MainActivity
 import com.rakshith.mypersonalos.R
-import com.rakshith.mypersonalos.ui.common.formatTime
 import com.rakshith.mypersonalos.ui.gym.planDayIndex
 import com.rakshith.mypersonalos.ui.health.currentWeekKey
 import com.rakshith.mypersonalos.ui.tasks.data.TaskDatabase
@@ -51,7 +51,6 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
         const val EXTRA_APPWIDGET_ID = "appWidgetId"
         const val EXTRA_PAGE = "page"
 
-        private const val ROW_COUNT = 4
         private const val PAGE_TASKS = 0
         private const val PAGE_GYM = 1
 
@@ -65,8 +64,8 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
         private const val REQUEST_ADD_TASK = 4502
         private const val REQUEST_OPEN_GYM = 4503
         private const val REQUEST_GYM_PICKER = 4504
-        private const val REQUEST_TOGGLE_TASK = 4510
-        private const val REQUEST_TOGGLE_GYM = 4520
+        private const val REQUEST_LIST_TEMPLATE_TASKS = 4611
+        private const val REQUEST_LIST_TEMPLATE_GYM = 4612
         private const val REQUEST_SWITCH_PAGE = 4530
         private const val REQUEST_FINISH_GYM = 4540
 
@@ -75,55 +74,6 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED
-        )
-
-        private val taskRowIds = intArrayOf(
-            R.id.widget_task_row_1,
-            R.id.widget_task_row_2,
-            R.id.widget_task_row_3,
-            R.id.widget_task_row_4
-        )
-        private val taskTitleIds = intArrayOf(
-            R.id.widget_task_1,
-            R.id.widget_task_2,
-            R.id.widget_task_3,
-            R.id.widget_task_4
-        )
-        private val taskMetaIds = intArrayOf(
-            R.id.widget_task_meta_1,
-            R.id.widget_task_meta_2,
-            R.id.widget_task_meta_3,
-            R.id.widget_task_meta_4
-        )
-        private val taskCheckIds = intArrayOf(
-            R.id.widget_check_1,
-            R.id.widget_check_2,
-            R.id.widget_check_3,
-            R.id.widget_check_4
-        )
-        private val gymRowIds = intArrayOf(
-            R.id.widget_gym_row_1,
-            R.id.widget_gym_row_2,
-            R.id.widget_gym_row_3,
-            R.id.widget_gym_row_4
-        )
-        private val gymNameIds = intArrayOf(
-            R.id.widget_gym_name_1,
-            R.id.widget_gym_name_2,
-            R.id.widget_gym_name_3,
-            R.id.widget_gym_name_4
-        )
-        private val gymMetaIds = intArrayOf(
-            R.id.widget_gym_meta_1,
-            R.id.widget_gym_meta_2,
-            R.id.widget_gym_meta_3,
-            R.id.widget_gym_meta_4
-        )
-        private val gymCheckIds = intArrayOf(
-            R.id.widget_gym_check_1,
-            R.id.widget_gym_check_2,
-            R.id.widget_gym_check_3,
-            R.id.widget_gym_check_4
         )
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -201,13 +151,7 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                 val todayTasks = runCatching { taskDao.getTodayTasksForWidget(today) }.getOrDefault(emptyList())
                 val overdue = runCatching { taskDao.getOverdueTasksForWidget(today) }.getOrDefault(emptyList())
                 val doneToday = todayTasks.count { it.isCompleted }
-
-                // Today's open tasks lead, then anything overdue, then finished items.
-                val displayTasks = buildList {
-                    addAll(todayTasks.filterNot { it.isCompleted })
-                    addAll(overdue)
-                    addAll(todayTasks.filter { it.isCompleted })
-                }.take(ROW_COUNT)
+                val hasAnyTasks = todayTasks.isNotEmpty() || overdue.isNotEmpty()
 
                 // Forge stores weekly gym checkmarks with this same week key and
                 // Monday..Sunday day indexes (1..7), so the widget stays in sync
@@ -217,16 +161,10 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                 val todaysExercises = runCatching {
                     healthDao.getAllExercises()
                         .filter { it.dayIndex == dayIndex }
-                        .sortedWith(compareBy({ it.sortOrder }, { it.name.lowercase() }))
                 }.getOrDefault(emptyList())
                 val totalExercises = todaysExercises.size
                 val doneExercises = todaysExercises.count { it.completedWeek == weekKey }
-                val displayExercises = buildList {
-                    addAll(todaysExercises.filterNot { it.completedWeek == weekKey })
-                    addAll(todaysExercises.filter { it.completedWeek == weekKey })
-                }.take(ROW_COUNT)
                 val allExercisesDone = totalExercises > 0 && doneExercises == totalExercises
-                val overflowExercises = (totalExercises - ROW_COUNT).coerceAtLeast(0)
                 val gymTitle = if (totalExercises == 0) {
                     "Rest Day"
                 } else {
@@ -241,12 +179,11 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                 val pickWorkout = workoutPickerPending(context)
                 val finishGym = finishGymPending(context)
 
-                val ink = context.getColor(R.color.widget_ink)
                 val inkMuted = context.getColor(R.color.widget_ink_muted)
                 val accent = context.getColor(R.color.widget_accent)
-                val expense = context.getColor(R.color.widget_expense)
-                val onAccent = context.getColor(R.color.widget_on_accent)
-                val gymCheckInk = 0xFF1F1F1F.toInt()
+                val taskRows = buildTaskRows(todayTasks, overdue)
+                val gymRows = buildGymRows(todaysExercises, weekKey)
+                val rowRenderer = WidgetListRowRenderer(context)
 
                 ids.forEach { widgetId ->
                     val views = RemoteViews(context.packageName, R.layout.widget_today_tasks)
@@ -260,67 +197,26 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                     views.setOnClickPendingIntent(R.id.widget_page_gym, openGym)
                     views.setOnClickPendingIntent(R.id.widget_tasks_add, addTask)
 
-                    // Page 0 header + checklist.
+                    bindListAdapters(
+                        context,
+                        views,
+                        widgetId,
+                        taskRows,
+                        gymRows,
+                        weekKey,
+                        rowRenderer
+                    )
+
+                    // Page 0 header + scrollable checklist.
                     views.setTextViewText(R.id.widget_tasks_count, "$doneToday/${todayTasks.size}")
                     views.setContentDescription(
                         R.id.widget_tasks_count,
                         "$doneToday of ${todayTasks.size} tasks complete"
                     )
-                    if (displayTasks.isEmpty()) {
-                        views.setViewVisibility(R.id.widget_tasks_empty, View.VISIBLE)
-                    } else {
+                    if (hasAnyTasks) {
                         views.setViewVisibility(R.id.widget_tasks_empty, View.GONE)
-                    }
-
-                    taskRowIds.forEachIndexed { index, rowId ->
-                        val task = displayTasks.getOrNull(index)
-                        if (task == null) {
-                            views.setViewVisibility(rowId, View.GONE)
-                            return@forEachIndexed
-                        }
-                        views.setViewVisibility(rowId, View.VISIBLE)
-                        val titleId = taskTitleIds[index]
-                        val metaId = taskMetaIds[index]
-                        val checkId = taskCheckIds[index]
-                        val isOverdue = task.scheduledDate < today
-                        val time = formatTime(task.scheduledMinute)
-                        val meta = when {
-                            isOverdue && time.isNotBlank() -> "Overdue · $time"
-                            isOverdue -> "Overdue"
-                            else -> time
-                        }
-
-                        views.setTextViewText(titleId, task.title)
-                        views.setTextColor(titleId, if (task.isCompleted) inkMuted else ink)
-                        views.setTextViewText(metaId, meta)
-                        views.setTextColor(metaId, if (isOverdue) expense else inkMuted)
-                        views.setViewVisibility(metaId, if (meta.isBlank()) View.GONE else View.VISIBLE)
-
-                        views.setTextViewText(checkId, if (task.isCompleted) "✓" else "")
-                        views.setInt(
-                            checkId,
-                            "setBackgroundResource",
-                            if (task.isCompleted) R.drawable.widget_glass_check_on
-                            else R.drawable.widget_glass_check_off
-                        )
-                        views.setTextColor(checkId, onAccent)
-                        views.setContentDescription(
-                            checkId,
-                            if (task.isCompleted) "Mark ${task.title} as not done"
-                            else "Mark ${task.title} as done"
-                        )
-                        views.setOnClickPendingIntent(rowId, openTasks)
-                        views.setOnClickPendingIntent(
-                            checkId,
-                            togglePending(
-                                context = context,
-                                action = ACTION_TOGGLE_TASK,
-                                extraKey = EXTRA_TASK_ID,
-                                id = task.id,
-                                scheme = "task",
-                                requestCode = REQUEST_TOGGLE_TASK
-                            )
-                        )
+                    } else {
+                        views.setViewVisibility(R.id.widget_tasks_empty, View.VISIBLE)
                     }
 
                     // Page 1 header: phase pop-down + pill on the left, real weekday on the right.
@@ -336,82 +232,30 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                         "$doneExercises of $totalExercises exercises complete"
                     )
                     views.setTextViewText(R.id.widget_gym_weekday, weekday)
-                    if (displayExercises.isEmpty()) {
+                    if (totalExercises == 0) {
                         views.setTextViewText(
                             R.id.widget_gym_empty,
                             "Rest day · Tap ▾ to load a workout"
                         )
                         views.setViewVisibility(R.id.widget_gym_empty, View.VISIBLE)
+                        views.setOnClickPendingIntent(R.id.widget_gym_empty, pickWorkout)
                     } else {
                         views.setViewVisibility(R.id.widget_gym_empty, View.GONE)
                     }
 
-                    gymRowIds.forEachIndexed { index, rowId ->
-                        val exercise = displayExercises.getOrNull(index)
-                        if (exercise == null) {
-                            views.setViewVisibility(rowId, View.GONE)
-                            return@forEachIndexed
-                        }
-                        views.setViewVisibility(rowId, View.VISIBLE)
-                        val isDone = exercise.completedWeek == weekKey
-                        val nameId = gymNameIds[index]
-                        val metaId = gymMetaIds[index]
-                        val checkId = gymCheckIds[index]
-                        val meta = gymMeta(exercise.sets, exercise.reps)
-
-                        views.setTextViewText(nameId, exercise.name)
-                        views.setTextColor(nameId, if (isDone) inkMuted else ink)
-                        views.setTextViewText(metaId, meta)
-                        views.setTextColor(metaId, inkMuted)
-
-                        views.setTextViewText(checkId, if (isDone) "✓" else "")
-                        views.setInt(
-                            checkId,
-                            "setBackgroundResource",
-                            if (isDone) R.drawable.widget_glass_gym_on
-                            else R.drawable.widget_glass_check_off
-                        )
-                        views.setTextColor(checkId, gymCheckInk)
-                        views.setContentDescription(
-                            checkId,
-                            if (isDone) "Mark ${exercise.name} as not done"
-                            else "Mark ${exercise.name} as done"
-                        )
-                        views.setOnClickPendingIntent(rowId, openGym)
-                        views.setOnClickPendingIntent(
-                            checkId,
-                            togglePending(
-                                context = context,
-                                action = ACTION_TOGGLE_GYM_EXERCISE,
-                                extraKey = EXTRA_EXERCISE_ID,
-                                id = exercise.id,
-                                scheme = "exercise",
-                                requestCode = REQUEST_TOGGLE_GYM
-                            )
-                        )
-                    }
-
-                    // Footer: overflow hint, all-done status and compact Finish all.
+                    // Footer: all-done status and compact Finish all.
                     if (totalExercises == 0) {
                         views.setViewVisibility(R.id.widget_gym_footer_row, View.GONE)
                     } else {
                         views.setViewVisibility(R.id.widget_gym_footer_row, View.VISIBLE)
-                        val footerLeft = when {
-                            allExercisesDone && overflowExercises > 0 ->
-                                "Done · $doneExercises/$totalExercises · +$overflowExercises more"
-                            allExercisesDone -> "Done · $doneExercises/$totalExercises"
-                            overflowExercises > 0 -> "+$overflowExercises more"
-                            else -> ""
-                        }
-                        if (footerLeft.isEmpty()) {
-                            views.setViewVisibility(R.id.widget_gym_footer, View.GONE)
-                        } else {
+                        if (allExercisesDone) {
                             views.setViewVisibility(R.id.widget_gym_footer, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_gym_footer, footerLeft)
+                            views.setTextViewText(
+                                R.id.widget_gym_footer,
+                                "Done · $doneExercises/$totalExercises"
+                            )
                             views.setTextColor(R.id.widget_gym_footer, accent)
                             views.setOnClickPendingIntent(R.id.widget_gym_footer, openGym)
-                        }
-                        if (allExercisesDone) {
                             views.setTextViewText(
                                 R.id.widget_gym_footer_action,
                                 "Synced with Forge"
@@ -419,6 +263,7 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
                             views.setTextColor(R.id.widget_gym_footer_action, inkMuted)
                             views.setOnClickPendingIntent(R.id.widget_gym_footer_action, openGym)
                         } else {
+                            views.setViewVisibility(R.id.widget_gym_footer, View.GONE)
                             views.setTextViewText(R.id.widget_gym_footer_action, "Finish all")
                             views.setTextColor(R.id.widget_gym_footer_action, accent)
                             views.setOnClickPendingIntent(
@@ -458,42 +303,89 @@ class TodayTasksWidgetProvider : AppWidgetProvider() {
 
                     manager.updateAppWidget(widgetId, views)
                 }
+
+                manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_tasks_list)
+                manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_gym_list)
             }
         }
 
-        private fun gymMeta(sets: String, reps: String): String {
-            fun clean(value: String): String {
-                val trimmed = value.trim()
-                return if (
-                    trimmed.isEmpty() || trimmed == "—" || trimmed == "–" || trimmed == "-"
-                ) {
-                    ""
-                } else {
-                    trimmed
-                }
-            }
-            val parts = listOf(clean(sets), clean(reps)).filter { it.isNotEmpty() }
-            return if (parts.isEmpty()) "Recovery" else parts.joinToString(" × ")
-        }
-
-        private fun togglePending(
+        private fun bindListAdapters(
             context: Context,
-            action: String,
-            extraKey: String,
-            id: String,
-            scheme: String,
-            requestCode: Int
-        ): PendingIntent {
-            val intent = Intent(context, TaskWidgetActionReceiver::class.java).apply {
-                this.action = action
-                putExtra(extraKey, id)
-                data = Uri.parse("mypersonalos-widget://$scheme/${Uri.encode(id)}")
+            views: RemoteViews,
+            widgetId: Int,
+            taskRows: List<WidgetListRow>,
+            gymRows: List<WidgetListRow>,
+            weekKey: String,
+            renderer: WidgetListRowRenderer
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setRemoteAdapter(
+                    R.id.widget_tasks_list,
+                    collectionItems(taskRows, weekKey, renderer)
+                )
+                views.setRemoteAdapter(
+                    R.id.widget_gym_list,
+                    collectionItems(gymRows, weekKey, renderer)
+                )
+            } else {
+                views.setRemoteAdapter(
+                    R.id.widget_tasks_list,
+                    listServiceIntent(context, widgetId, TodayWidgetListService.MODE_TASKS)
+                )
+                views.setRemoteAdapter(
+                    R.id.widget_gym_list,
+                    listServiceIntent(context, widgetId, TodayWidgetListService.MODE_GYM)
+                )
             }
+            views.setPendingIntentTemplate(
+                R.id.widget_tasks_list,
+                listTemplatePending(context, widgetId, TodayWidgetListService.MODE_TASKS)
+            )
+            views.setPendingIntentTemplate(
+                R.id.widget_gym_list,
+                listTemplatePending(context, widgetId, TodayWidgetListService.MODE_GYM)
+            )
+        }
+
+        private fun collectionItems(
+            rows: List<WidgetListRow>,
+            weekKey: String,
+            renderer: WidgetListRowRenderer
+        ): RemoteViews.RemoteCollectionItems {
+            val builder = RemoteViews.RemoteCollectionItems.Builder()
+                .setHasStableIds(false)
+                .setViewTypeCount(1)
+            rows.forEachIndexed { index, row ->
+                builder.addItem(index.toLong(), renderer.render(row, weekKey))
+            }
+            return builder.build()
+        }
+
+        private fun listServiceIntent(context: Context, widgetId: Int, mode: String): Intent =
+            Intent(context, TodayWidgetListService::class.java).apply {
+                data = Uri.parse("mypersonalos-widget://list/$widgetId/$mode")
+                putExtra(TodayWidgetListService.EXTRA_APPWIDGET_ID, widgetId)
+                putExtra(TodayWidgetListService.EXTRA_LIST_MODE, mode)
+            }
+
+        private fun listTemplatePending(
+            context: Context,
+            widgetId: Int,
+            mode: String
+        ): PendingIntent {
+            val isGym = mode == TodayWidgetListService.MODE_GYM
+            val intent = Intent(context, TaskWidgetActionReceiver::class.java).apply {
+                action = if (isGym) ACTION_TOGGLE_GYM_EXERCISE else ACTION_TOGGLE_TASK
+                data = Uri.parse("mypersonalos-widget://list-click/$widgetId/$mode")
+            }
+            // Collection fill-in intents supply each row's id, so the shared
+            // template must stay mutable. It targets our explicit, non-exported
+            // receiver and carries a unique data URI per widget + list.
             return PendingIntent.getBroadcast(
                 context,
-                requestCode,
+                if (isGym) REQUEST_LIST_TEMPLATE_GYM else REQUEST_LIST_TEMPLATE_TASKS,
                 intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
         }
 
